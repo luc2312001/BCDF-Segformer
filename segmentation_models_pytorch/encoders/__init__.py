@@ -22,6 +22,7 @@ from .timm_efficientnet import timm_efficientnet_encoders
 from .timm_sknet import timm_sknet_encoders
 from .mix_transformer import mix_transformer_encoders
 from .mobileone import mobileone_encoders
+from .bcdf_detail import bcdf_detail_encoders
 
 from .timm_universal import TimmUniversalEncoder
 from .timm_vit import TimmViTEncoder  # noqa F401
@@ -51,6 +52,7 @@ encoders.update(timm_efficientnet_encoders)
 encoders.update(timm_sknet_encoders)
 encoders.update(mix_transformer_encoders)
 encoders.update(mobileone_encoders)
+encoders.update(bcdf_detail_encoders)
 
 
 def is_equivalent_to_timm_universal(name):
@@ -109,6 +111,8 @@ def get_encoder(name, in_channels=3, depth=5, weights=None, output_stride=32, **
     params = copy.deepcopy(encoders[name]["params"])
     params["depth"] = depth
     params["output_stride"] = output_stride
+    if name == "bcdf_detail_b0":
+        params.update(kwargs)
 
     EncoderClass = encoders[name]["encoder"]
     encoder = EncoderClass(**params)

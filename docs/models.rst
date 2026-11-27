@@ -82,6 +82,13 @@ Segformer
 .. autoclass:: segmentation_models_pytorch.Segformer
 
 
+.. _bcdf-segformer:
+
+BCDF-Segformer
+~~~~~~~~~~~~~~
+.. autoclass:: segmentation_models_pytorch.BCDFSegformer
+
+
 .. _dpt:
 
 DPT

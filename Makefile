@@ -1,14 +1,18 @@
 .PHONY: test  # Declare the 'test' target as phony to avoid conflicts with files named 'test'
 
 # Variables to store the paths of the python, pip, pytest, and ruff executables
-PYTHON := $(shell which python)
-PIP := $(shell which pip)
-PYTEST := $(shell which pytest)
-RUFF := $(shell which ruff)
+PYTHON := python
+VENV := .venv
+VENV_BIN := $(VENV)/Scripts
+
+PYTHON_VENV := $(VENV_BIN)/python.exe
+PIP := $(PYTHON_VENV) -m pip
+PYTEST := $(VENV_BIN)/pytest.exe
+RUFF := $(VENV_BIN)/ruff.exe
 
 # Target to create a Python virtual environment
 .venv:
-	$(PYTHON) -m venv $(shell dirname $(PYTHON))
+	$(PYTHON) -m venv $(VENV)
 
 # Target to install development dependencies in the virtual environment
 install_dev: .venv
@@ -23,12 +27,12 @@ test_all: .venv
 	RUN_SLOW=1 $(PYTEST) -v -rsx -n 2 tests/
 
 # Target to generate a table by running a Python script
-table:
-	$(PYTHON) misc/generate_table.py
+table: .venv
+	$(PYTHON_VENV) misc/generate_table.py
 
 # Target to generate a table for timm by running a Python script
 table_timm:
-	$(PYTHON) misc/generate_table_timm.py
+	$(PYTHON_VENV) misc/generate_table_timm.py
 
 # Target to fix and format code using ruff
 fixup:
@@ -37,3 +41,6 @@ fixup:
 
 # Target to run code formatting and tests
 all: fixup test
+
+clean:
+	rm -rf $(VENV)

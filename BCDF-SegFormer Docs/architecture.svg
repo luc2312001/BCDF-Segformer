@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1060" viewBox="0 0 1840 1060">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#435166"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .head { font-size: 30px; font-weight: 700; }
+      .title { font-size: 20px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
+      .edge { stroke: #435166; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .thin { stroke: #65748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .box { stroke-width: 2.5; rx: 12; }
+    </style>
+  </defs>
+  <rect width="1840" height="1060" fill="#fff"/>
+  <text x="920" y="46" text-anchor="middle" class="head">BCDF-SegFormer: Boundary-Guided Bidirectional Cross-Scale Fusion</text>
+
+  <!-- Input and parallel encoders -->
+  <rect x="30" y="430" width="150" height="90" class="box" fill="#e8eefc" stroke="#4c67b8"/>
+  <text x="105" y="466" text-anchor="middle" class="title">Input X</text>
+  <text x="105" y="494" text-anchor="middle" class="body">N x 3 x H x W</text>
+
+  <rect x="235" y="120" width="230" height="150" class="box" fill="#dff3e7" stroke="#2f9b63"/>
+  <text x="350" y="158" text-anchor="middle" class="title">MiT-B0 semantic</text>
+  <text x="350" y="190" text-anchor="middle" class="body">Pretrained hierarchy</text>
+  <text x="350" y="220" text-anchor="middle" class="small">F1 /4, F2 /8</text>
+  <text x="350" y="244" text-anchor="middle" class="small">F3 /16, F4 /32</text>
+
+  <rect x="235" y="680" width="230" height="170" class="box" fill="#fff0d9" stroke="#d58a27"/>
+  <text x="350" y="716" text-anchor="middle" class="title">Detail CNN</text>
+  <text x="350" y="748" text-anchor="middle" class="body">Stem: stride 2, 32 ch</text>
+  <text x="350" y="778" text-anchor="middle" class="small">D1 /4: 64 ch; D2 /8: 128 ch</text>
+  <text x="350" y="806" text-anchor="middle" class="small">D3 /16: 256 ch; D4 /32: 256 ch</text>
+  <text x="350" y="832" text-anchor="middle" class="small">Downsample + residual DSConv blocks</text>
+
+  <path d="M180 450 C210 450 205 195 235 195" class="edge"/>
+  <path d="M180 500 C210 500 205 760 235 760" class="edge"/>
+
+  <rect x="520" y="105" width="220" height="190" class="box" fill="#edf8ef" stroke="#2f9b63"/>
+  <text x="630" y="142" text-anchor="middle" class="title">Semantic stages</text>
+  <text x="630" y="177" text-anchor="middle" class="body">F1: 32 x H/4</text>
+  <text x="630" y="207" text-anchor="middle" class="body">F2: 64 x H/8</text>
+  <text x="630" y="237" text-anchor="middle" class="body">F3: 160 x H/16</text>
+  <text x="630" y="267" text-anchor="middle" class="body">F4: 256 x H/32</text>
+
+  <rect x="520" y="665" width="220" height="190" class="box" fill="#fff6e8" stroke="#d58a27"/>
+  <text x="630" y="702" text-anchor="middle" class="title">Detail stages</text>
+  <text x="630" y="737" text-anchor="middle" class="body">D1: 64 x H/4</text>
+  <text x="630" y="767" text-anchor="middle" class="body">D2: 128 x H/8</text>
+  <text x="630" y="797" text-anchor="middle" class="body">D3: 256 x H/16</text>
+  <text x="630" y="827" text-anchor="middle" class="body">D4: 256 x H/32</text>
+  <path d="M465 195 L520 195" class="edge"/>
+  <path d="M465 765 L520 765" class="edge"/>
+
+  <!-- Cross branch interaction -->
+  <rect x="800" y="315" width="270" height="330" class="box" fill="#ede8fb" stroke="#7255bd"/>
+  <text x="935" y="352" text-anchor="middle" class="title">Per-stage interaction</text>
+  <text x="935" y="389" text-anchor="middle" class="body">1x1 projections to d = 64</text>
+  <text x="935" y="432" text-anchor="middle" class="body">C = Concat[F~, D~]</text>
+  <text x="935" y="470" text-anchor="middle" class="small">Two separate DSConv-BN-ReLU gates</text>
+  <text x="935" y="510" text-anchor="middle" class="body">D' = D~ x (1 + G s-&gt;d)</text>
+  <text x="935" y="550" text-anchor="middle" class="body">F' = F~ + G d-&gt;s x D~</text>
+  <text x="935" y="590" text-anchor="middle" class="body">Z = Conv1x1-BN-ReLU[Concat]</text>
+  <path d="M740 200 C775 200 765 375 800 375" class="edge"/>
+  <path d="M740 760 C775 760 765 580 800 580" class="edge"/>
+
+  <!-- Bidirectional decoder -->
+  <rect x="1120" y="285" width="265" height="145" class="box" fill="#e5f3f8" stroke="#3182a0"/>
+  <text x="1252" y="323" text-anchor="middle" class="title">Top-down path</text>
+  <text x="1252" y="358" text-anchor="middle" class="body">T4 = Z4; T3 -&gt; T2 -&gt; T1</text>
+  <text x="1252" y="390" text-anchor="middle" class="small">Upsample + DSConv-BN-ReLU fusion</text>
+  <rect x="1120" y="525" width="265" height="145" class="box" fill="#e5f3f8" stroke="#3182a0"/>
+  <text x="1252" y="563" text-anchor="middle" class="title">Bottom-up path</text>
+  <text x="1252" y="598" text-anchor="middle" class="body">U1 = T1; U2 -&gt; U3 -&gt; U4</text>
+  <text x="1252" y="630" text-anchor="middle" class="small">Stride-2 DSConv + fusion at each scale</text>
+  <path d="M1070 405 C1095 405 1095 355 1120 355" class="edge"/>
+  <path d="M1070 555 C1095 555 1095 600 1120 600" class="thin"/>
+  <path d="M1252 430 L1252 525" class="edge"/>
+
+  <rect x="1120" y="755" width="265" height="115" class="box" fill="#e8f4f8" stroke="#3182a0"/>
+  <text x="1252" y="793" text-anchor="middle" class="title">ACSF</text>
+  <text x="1252" y="828" text-anchor="middle" class="body">Align U1-U4; spatial softmax over 4</text>
+  <text x="1252" y="853" text-anchor="middle" class="small">F_ACSF = sum_i A_i x Ubar_i</text>
+  <path d="M1252 670 L1252 755" class="edge"/>
+
+  <!-- Boundary guidance and outputs -->
+  <rect x="1440" y="330" width="220" height="145" class="box" fill="#fdeaea" stroke="#c95757"/>
+  <text x="1550" y="368" text-anchor="middle" class="title">Boundary head</text>
+  <text x="1550" y="402" text-anchor="middle" class="body">Concat F_ACSF and projected D1</text>
+  <text x="1550" y="436" text-anchor="middle" class="body">3x3 DSConv -&gt; boundary logits Lb</text>
+  <rect x="1440" y="555" width="220" height="165" class="box" fill="#fff0f0" stroke="#c95757"/>
+  <text x="1550" y="593" text-anchor="middle" class="title">Guided refinement</text>
+  <text x="1550" y="628" text-anchor="middle" class="body">Gb from stop-gradient Ep</text>
+  <text x="1550" y="662" text-anchor="middle" class="small">Fref = F + DSConv(F x mod.)</text>
+  <text x="1550" y="696" text-anchor="middle" class="small">Stop-gradient on Ep</text>
+  <path d="M1385 810 C1410 810 1415 410 1440 410" class="edge"/>
+  <path d="M1550 475 L1550 555" class="edge"/>
+
+  <rect x="1690" y="355" width="130" height="105" class="box" fill="#f2f3f5" stroke="#65748b"/>
+  <text x="1755" y="390" text-anchor="middle" class="title">Boundary</text>
+  <text x="1755" y="422" text-anchor="middle" class="body">sigmoid(resize)</text>
+  <rect x="1690" y="585" width="130" height="105" class="box" fill="#f2f3f5" stroke="#65748b"/>
+  <text x="1755" y="620" text-anchor="middle" class="title">Semantic</text>
+  <text x="1755" y="652" text-anchor="middle" class="body">1x1 head + resize</text>
+  <path d="M1660 405 L1690 405" class="edge"/>
+  <path d="M1660 640 L1690 640" class="edge"/>
+  <path d="M1385 810 C1500 810 1575 640 1690 640" class="edge"/>
+
+  <!-- Training supervision -->
+  <rect x="390" y="925" width="430" height="100" class="box" fill="#f6f7fa" stroke="#7b8798"/>
+  <text x="605" y="962" text-anchor="middle" class="title">Boundary target</text>
+  <text x="605" y="992" text-anchor="middle" class="body">Full-resolution labels -&gt; valid edges -&gt; MaxPool 4x4 to H/4</text>
+  <rect x="920" y="925" width="470" height="100" class="box" fill="#f6f7fa" stroke="#7b8798"/>
+  <text x="1155" y="962" text-anchor="middle" class="title">Training loss</text>
+  <text x="1155" y="992" text-anchor="middle" class="body">CE + 0.5 Lovasz + 0.2 (weighted boundary BCE + Dice)</text>
+  <path d="M820 975 L920 975" class="edge"/>
+  <path d="M1550 720 C1550 890 1400 965 1390 965" class="thin"/>
+</svg>

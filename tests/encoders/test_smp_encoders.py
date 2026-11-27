@@ -5,6 +5,11 @@ from tests.encoders import base
 from tests.utils import RUN_ALL_ENCODERS
 
 
+class TestBCDFDetailEncoder(base.BaseEncoderTester):
+    encoder_names = ["bcdf_detail_b0"]
+    files_for_diff = ["encoders/bcdf_detail.py"]
+
+
 class TestMobileoneEncoder(base.BaseEncoderTester):
     encoder_names = (
         ["mobileone_s0"]

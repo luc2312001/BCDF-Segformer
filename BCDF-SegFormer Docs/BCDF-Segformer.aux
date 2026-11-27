@@ -1,0 +1,149 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{segformer}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{fcn}
+\citation{unet}
+\citation{deeplabv3p}
+\citation{pspnet}
+\citation{vit}
+\citation{setr}
+\citation{pvt}
+\citation{swin}
+\citation{segformer}
+\citation{topformer}
+\citation{seaformer}
+\@writefile{toc}{\contentsline {paragraph}{Positioning.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Research Questions}{2}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Contributions}{2}{subsection.1.2}\protected@file@percent }
+\citation{bisenet}
+\citation{bisenetv2}
+\citation{ddrnet}
+\citation{pidnet}
+\citation{fpn}
+\citation{panet}
+\citation{bifpn}
+\citation{hrnet}
+\citation{attnscale}
+\citation{hmsa}
+\citation{gscnn}
+\citation{bfp}
+\citation{decoupled}
+\citation{segfix}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{3}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Convolutional and Transformer segmentation.}{3}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dual-branch and real-time segmentation.}{3}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Multi-scale feature aggregation.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Boundary-aware segmentation.}{3}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Problem Formulation}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Overall Architecture}{4}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Overview}{4}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overview of BCDF-SegFormer{}. The two encoder branches interact at four spatial scales; bidirectional decoding and ACSF fuse these features before boundary-guided refinement and prediction.}}{5}{figure.caption.6}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:overview}{{1}{5}{Overview of \method {}. The two encoder branches interact at four spatial scales; bidirectional decoding and ACSF fuse these features before boundary-guided refinement and prediction}{figure.caption.6}{}}
+\citation{segformer}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Tensor Dimensions and Strides}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Stage resolutions and channel dimensions (MiT-B0).}}{6}{table.caption.7}\protected@file@percent }
+\newlabel{tab:strides}{{1}{6}{Stage resolutions and channel dimensions (MiT-B0)}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Convolution Convention}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}MiT Semantic Branch}{6}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Convolutional Detail Branch}{7}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Motivation}{7}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Architecture}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Gated Bidirectional Semantic--Detail Interaction}{7}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Motivation}{7}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Gate Computation}{7}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Interaction}{8}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Integration}{8}{subsection.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Bidirectional Cross-Scale Decoder}{8}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Motivation}{8}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Top-Down Propagation}{8}{subsection.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Bottom-Up Propagation}{8}{subsection.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Adaptive Cross-Scale Fusion (ACSF)}{9}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Motivation}{9}{subsection.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Formulation}{9}{subsection.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Boundary-Guided Refinement Pathway}{9}{section.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}Motivation}{9}{subsection.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2}Boundary Prediction}{9}{subsection.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3}Boundary-Guided Modulation}{9}{subsection.10.3}\protected@file@percent }
+\citation{lovasz}
+\citation{vnet}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.4}Boundary Target}{10}{subsection.10.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Semantic Prediction Head}{10}{section.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12}Training Objective}{10}{section.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.1}Semantic Loss}{10}{subsection.12.1}\protected@file@percent }
+\citation{cityscapes}
+\citation{bdd100k}
+\citation{ade20k}
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.2}Boundary Loss}{11}{subsection.12.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.3}Auxiliary Loss}{11}{subsection.12.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {12.4}Initial Configuration}{11}{subsection.12.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13}Computational Complexity}{11}{section.13}\protected@file@percent }
+\newlabel{sec:complexity}{{13}{11}{Computational Complexity}{section.13}{}}
+\citation{pidnet}
+\citation{ddrnet}
+\citation{seaformer}
+\citation{topformer}
+\citation{adamw}
+\@writefile{toc}{\contentsline {section}{\numberline {14}Experimental Design}{12}{section.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.1}Datasets}{12}{subsection.14.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.2}Baselines and Comparison Protocol}{12}{subsection.14.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.3}Implementation Configuration}{12}{subsection.14.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Initial implementation configuration.}}{12}{table.caption.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.4}Augmentation}{13}{subsection.14.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.5}Evaluation Metrics}{13}{subsection.14.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {14.6}Statistical Protocol}{13}{subsection.14.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {15}Ablation Studies}{13}{section.15}\protected@file@percent }
+\newlabel{sec:ablation}{{15}{13}{Ablation Studies}{section.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.1}Main Architectural Ablation}{13}{subsection.15.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Main architectural ablation. ``Concat'' denotes concatenation followed by a convolution; ``SegF.'' denotes the original SegFormer aggregation.}}{14}{table.caption.9}\protected@file@percent }
+\newlabel{tab:main_abl}{{3}{14}{Main architectural ablation. ``Concat'' denotes concatenation followed by a convolution; ``SegF.'' denotes the original SegFormer aggregation}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.2}Cross-Branch Interaction Ablation}{14}{subsection.15.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Cross-branch interaction variants.}}{14}{table.caption.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.3}Decoder and Scale-Fusion Ablation}{15}{subsection.15.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Decoder and scale-fusion variants.}}{15}{table.caption.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.4}Boundary Pathway Ablation}{15}{subsection.15.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Boundary pathway variants.}}{15}{table.caption.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.5}Loss Function Ablation}{15}{subsection.15.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Loss function comparison.}}{15}{table.caption.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {15.6}Design Parameters}{16}{subsection.15.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {16}Results}{16}{section.16}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Cityscapes validation comparison (to be completed).}}{16}{table.caption.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {17}Discussion}{16}{section.17}\protected@file@percent }
+\bibcite{segformer}{1}
+\bibcite{cityscapes}{2}
+\bibcite{lovasz}{3}
+\bibcite{fpn}{4}
+\bibcite{unet}{5}
+\bibcite{fcn}{6}
+\bibcite{pspnet}{7}
+\bibcite{deeplabv3p}{8}
+\bibcite{vit}{9}
+\bibcite{setr}{10}
+\@writefile{toc}{\contentsline {section}{\numberline {18}Limitations and Future Work}{17}{section.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {19}Conclusion}{17}{section.19}\protected@file@percent }
+\bibcite{pvt}{11}
+\bibcite{swin}{12}
+\bibcite{topformer}{13}
+\bibcite{seaformer}{14}
+\bibcite{bisenet}{15}
+\bibcite{bisenetv2}{16}
+\bibcite{ddrnet}{17}
+\bibcite{pidnet}{18}
+\bibcite{panet}{19}
+\bibcite{bifpn}{20}
+\bibcite{hrnet}{21}
+\bibcite{attnscale}{22}
+\bibcite{hmsa}{23}
+\bibcite{gscnn}{24}
+\bibcite{bfp}{25}
+\bibcite{decoupled}{26}
+\bibcite{segfix}{27}
+\bibcite{vnet}{28}
+\bibcite{adamw}{29}
+\bibcite{bdd100k}{30}
+\bibcite{ade20k}{31}
+\gdef \@abspage@last{19}
