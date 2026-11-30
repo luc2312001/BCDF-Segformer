@@ -1,0 +1,199 @@
+% CO3133 project report, Springer LNCS format (llncs.cls).
+% Do not change margins or font sizes. Compile: pdfLaTeX -> BibTeX -> pdfLaTeX x2 (or latexmk -pdf main.tex).
+% TODO markers must all be removed before submission. Every number must come from runs/*/results.json.
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+
+\begin{document}
+
+\title{Boundary-Guided Bidirectional Cross-Scale Fusion for Dual-Branch SegFormer} % TODO final title
+\titlerunning{BCDF-SegFormer}
+
+% TODO: real names, institute, e-mails
+\author{Author One \and Author Two \and Author Three}
+\authorrunning{A. One et al.}
+\institute{Institution, City, Country\\
+\email{\{author1,author2,author3\}@example.com}}
+
+\maketitle
+
+\begin{abstract}
+% TODO write last. 150--250 words: problem, method, protocol, main result with numbers, limitation.
+Hierarchical Transformer segmentation networks lose fine spatial detail through progressive
+downsampling, and lightweight decoders aggregate scales without explicit interaction.
+We study BCDF-SegFormer, a dual-branch extension of SegFormer-B0 with a convolutional detail branch,
+gated cross-branch interaction, a bidirectional cross-scale decoder, adaptive cross-scale fusion,
+and boundary-guided refinement.
+\textbf{TODO: dataset, comparison, headline numbers with variability, and what the results do not establish.}
+\keywords{Semantic segmentation \and SegFormer \and Boundary-aware learning \and Cross-scale fusion.}
+\end{abstract}
+
+\section{Introduction and Contributions}
+% TODO: motivation, task (input, output, use case), research question, testable hypothesis,
+% and the contribution list. State clearly that no single ingredient is new.
+Semantic segmentation assigns a class to every pixel and requires both global context and precise
+localisation of small or thin structures and class boundaries. SegFormer~\cite{xie2021segformer}
+pairs a hierarchical Mix Transformer (MiT) encoder with a lightweight all-MLP decoder. Deep features
+carry strong semantics but limited spatial precision, and the decoder projects each scale
+independently before fusing them.
+
+\textbf{Research question (TODO refine).} Does adding a convolutional detail branch with gated
+interaction, bidirectional cross-scale decoding, adaptive scale fusion, and boundary-guided
+refinement improve segmentation on small structures and boundaries, relative to a parameter-matched
+SegFormer-B0, on unseen data?
+
+\textbf{Contributions (TODO confirm against the final results).}
+\begin{enumerate}
+\item A dual-branch architecture combining a pretrained MiT-B0 encoder with a lightweight CNN detail encoder.
+\item Gated bidirectional semantic--detail interaction, a bidirectional cross-scale decoder, and adaptive cross-scale fusion (ACSF).
+\item A boundary pathway whose predicted map modulates the semantic feature.
+\item A controlled evaluation with a parameter-matched control, component ablations, and multiple seeds.
+\end{enumerate}
+
+\section{Related Work}
+% TODO: 4 short paragraphs with citations: (1) CNN/Transformer segmentation, (2) dual-branch and
+% real-time networks (BiSeNet, DDRNet, PIDNet), (3) multi-scale aggregation (FPN, PANet, BiFPN) and
+% scale attention, (4) boundary-aware segmentation (GSCNN, BFP, SegFix). If the application is
+% polyp segmentation: PraNet~\cite{fan2020pranet}, lightweight distillation~\cite{agnihotri2025difom},
+% and SegFormer/boundary/dual-branch polyp work (read BGD-SF PolySegNet and DEGF-Net in full first).
+% End with a paragraph saying exactly how this work differs.
+
+\section{Proposed Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.png}
+\caption{Overview of BCDF-SegFormer. TODO: check the figure against the final code.}
+\label{fig:arch}
+\end{figure}
+
+An input image $X\in\mathbb{R}^{N\times 3\times H\times W}$ is processed by two parallel encoders: the
+MiT-B0 semantic encoder gives features $F_1,\dots,F_4$ at strides $4,8,16,32$, and a lightweight CNN
+detail encoder gives $D_1,\dots,D_4$ at the same strides. Both are projected to a shared width $d=64$
+by $1\times1$ convolutions, giving $\tilde F_i,\tilde D_i$. All $3\times3$ convolutions after this
+point are depthwise separable.
+
+\paragraph{Gated bidirectional interaction.}
+Let $C_i=\mathrm{Concat}[\tilde F_i,\tilde D_i]$. Two gates with separate parameters
+$G^{s\to d}_i,G^{d\to s}_i\in[0,1]^{d\times H_i\times W_i}$ are computed from $C_i$ by
+Conv-BN-ReLU followed by a $1\times1$ convolution and a sigmoid. The updates are computed in
+parallel from the original features:
+\begin{equation}
+D'_i=\tilde D_i\odot(1+G^{s\to d}_i),\qquad F'_i=\tilde F_i+G^{d\to s}_i\odot\tilde D_i,
+\end{equation}
+and fused as $Z_i=\mathrm{ReLU}(\mathrm{BN}(\mathrm{Conv}_{1\times1}[F'_i,D'_i]))$.
+
+\paragraph{Bidirectional cross-scale decoder.}
+A top-down pass sets $T_4=Z_4$ and $T_i=\Phi^{TD}_i(Z_i,\mathrm{Up}(T_{i+1}))$ for $i=3,2,1$.
+A bottom-up pass sets $U_1=T_1$ and $U_i=\Phi^{BU}_i(T_i,\mathrm{Down}(U_{i-1}))$ for $i=2,3,4$,
+where $\Phi$ concatenates its inputs and applies a $3\times3$ Conv-BN-ReLU.
+
+\paragraph{Adaptive cross-scale fusion (ACSF).}
+The four decoder outputs are resized to stride 4 and concatenated. A $1\times1$ convolution gives
+four scale logits per pixel, and a softmax over the scale dimension gives weights $A_i(u,v)$ with
+$\sum_i A_i(u,v)=1$:
+\begin{equation}
+F_{\mathrm{ACSF}}=\sum_{i=1}^{4}A_i\odot\bar U_i .
+\end{equation}
+
+\paragraph{Boundary-guided refinement.}
+A boundary head predicts a boundary logit map $L_b$ from $F_{\mathrm{ACSF}}$ and the projected $D_1$.
+A spatial gate $G_b=\sigma(\mathrm{Conv}_{3\times3}(\mathrm{sg}(\sigma(L_b))))$ modulates the fused feature residually,
+\begin{equation}
+F_{\mathrm{refined}}=F_{\mathrm{ACSF}}+\mathrm{Conv}_{3\times3}\big(F_{\mathrm{ACSF}}\odot(1+G_b)\big),
+\end{equation}
+where $\mathrm{sg}(\cdot)$ is a stop-gradient, so the boundary head is trained only by its own loss.
+A $1\times1$ convolution classifies $F_{\mathrm{refined}}$.
+
+\paragraph{Objective.}
+$\mathcal{L}=\mathcal{L}_{CE}+\lambda_l\mathcal{L}_{Lov}+\lambda_b(\mathcal{L}_{WBCE}+\mathcal{L}_{Dice})$
+with $\lambda_l=0.5$, $\lambda_b=0.2$. Boundary targets are built at full resolution from label
+changes between neighbouring valid pixels and max-pooled to stride 4.
+% TODO: confirm the weights used in the final runs.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\subsection{Data}
+% TODO (assignment Step 1): source, usage conditions, collection process, sample count, labels,
+% class distribution, representative examples, duplicates/noise/imbalance/bias found, and why the
+% dataset is large and diverse enough. Describe the split and the leakage prevention
+% (group-aware split, unseen test sets never used for training, validation, or model selection).
+\subsection{Models and baselines}
+% TODO: SegFormer-B0 (base), parameter-matched control (+4 residual decoder blocks), ladder E1--E5,
+% ablations A1--A5. Say what is reused from smp~\cite{iakubovskii2019smp} and what is our own.
+\subsection{Training protocol}
+% TODO: pretrained weights, frozen/trainable parts, optimizer (AdamW), learning rates
+% (pretrained vs new modules), polynomial schedule, batch size, epochs, input size, augmentation,
+% mixed precision, seeds, checkpoint selection on validation only, hardware, software versions.
+\subsection{Metrics}
+% TODO: mIoU (primary), mean Dice, boundary F-score (tolerance 2 px) and what each overlooks;
+% parameters, latency and FPS with hardware, input size, batch size and procedure.
+
+\section{Results and Analysis}
+\label{sec:results}
+% TODO: fill from `python -m experiments.aggregate --runs runs --metric miou`. Report mean +- std
+% over seeds where there are several, label single-seed rows as single runs, and do not claim
+% differences smaller than the observed variance.
+
+\begin{table}[t]
+\caption{Main comparison (TODO). Mean $\pm$ std over seeds; best in bold.}
+\label{tab:main}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Method & mIoU & Dice & BF (2px) & Params (M) \\
+\midrule
+SegFormer-B0 & -- & -- & -- & -- \\
+SegFormer-B0 + extra blocks (control) & -- & -- & -- & -- \\
+BCDF-SegFormer & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Component ablation (TODO). Each row adds or changes one component.}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Config & Interaction & Decoder & Fusion & Boundary & mIoU & BF \\
+\midrule
+E1 & concat & top-down & concat & -- & -- & -- \\
+E2 & gated & top-down & concat & -- & -- & -- \\
+E3 & gated & bidirectional & concat & -- & -- & -- \\
+E4 & gated & bidirectional & ACSF & -- & -- & -- \\
+E5 & gated & bidirectional & ACSF & full & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unseen data, difficult cases, and efficiency}
+% TODO: unseen-domain results; difficult subsets defined before looking at final results;
+% efficiency (parameters, FLOPs, latency, FPS with hardware and input size).
+\subsection{Why it works, where it fails}
+% TODO: interpretation backed by the ablation; representative successes AND failures (figure);
+% what the results do not establish.
+\subsection{Unsuccessful experiments}
+% TODO: honest account of runs that did not help, including single-seed rows and negative findings.
+
+\section{Limitations}
+% TODO: what the results do not establish. Candidates: single small encoder, limited seeds on
+% some rows, capacity control matches parameters but not FLOPs, random split caveat, dataset scope.
+
+\section{Conclusion}
+% TODO: restate the claim supported by the evidence, nothing stronger.
+
+\section*{Acknowledgements and AI disclosure}
+% TODO: state any AI assistance (translation or language editing of this report, code assistance).
+% The authors remain responsible for all technical claims and references.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}
