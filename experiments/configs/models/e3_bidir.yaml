@@ -1,0 +1,7 @@
+name: e3_bidir
+model:
+  kind: bcdf
+  interaction_mode: gated
+  decoder_mode: bidirectional
+  scale_fusion: concat
+  boundary_mode: none

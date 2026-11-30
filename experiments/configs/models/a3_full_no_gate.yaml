@@ -1,0 +1,4 @@
+name: a3_full_no_gate
+model:
+  kind: bcdf
+  interaction_mode: concat

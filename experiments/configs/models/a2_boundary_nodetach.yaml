@@ -1,0 +1,4 @@
+name: a2_boundary_nodetach
+model:
+  kind: bcdf
+  boundary_detach: false
