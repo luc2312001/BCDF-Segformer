@@ -31,22 +31,26 @@ feature through a residual modulation.
 PraNet~\cite{fan2020pranet} and Polyp-PVT~\cite{dong2023polypvt} are widely used baselines, and
 we follow the training and test protocol of PraNet, described in Section~\ref{sec:setup}.
 Hybrid designs that combine a CNN and a Transformer branch have been proposed for polyps.
-FCBFormer~\cite{sanderson2022fcbformer} uses a Transformer as the primary branch and a secondary
-fully convolutional branch for full-size prediction, and fuses the two before the final prediction;
-it is evaluated on Kvasir-SEG and CVC-ClinicDB, including cross-dataset testing.
-Fu-TransHNet~\cite{wang2023futranshnet} pairs a Transformer branch for global features with a CNN branch
-for local features, fuses them at matching scales and across scales, and weights the branches in a
-cooperative decision step.
+FCBFormer~\cite{sanderson2022fcbformer} uses a pretrained PVTv2 Transformer branch and a randomly
+initialised fully convolutional branch for full-size prediction, concatenates their outputs along the
+channel dimension, and predicts the mask with a small head. It is trained and tested on Kvasir-SEG and
+CVC-ClinicDB, with cross-dataset tests between the two.
+Fu-TransHNet~\cite{wang2023futranshnet} pairs a DeiT-small Transformer branch with a HarDNet-MSEG CNN
+branch. Its fusion module weights the two branches at each pixel with a softmax and then fuses the
+resulting multi-scale maps densely. Three predictions are combined with learned weights, and the loss
+is a weighted IoU plus weighted binary cross-entropy. It uses the same training and test protocol as
+this work and reports a single run per dataset.
 A different line distills foundation models into small networks and evaluates on unseen
 datasets: Polyp-DiFoM~\cite{agnihotri2025difom} and LiteBounD~\cite{agnihotri2026litebound}, the
 latter with boundary-guided distillation. We do not use foundation models.
 
 \paragraph{How this work differs.}
-Dual-branch designs that combine a CNN and a Transformer and boundary guidance both exist for polyp segmentation, so
-we do not present a new component. What we add is a controlled study on a pretrained SegFormer-B0:
-a parameter-matched control, a component-by-component ablation, several seeds for the main
-comparison, and evaluation by polyp size on datasets not used for training or model selection.
-Our literature search was limited, and we cannot rule out closely related work that we did not find.
-We checked the descriptions of these works in their published abstracts only. By those descriptions,
-neither FCBFormer nor Fu-TransHNet mentions a boundary prediction that gates the semantic features, and
-neither is a controlled study around a parameter-matched control. \todo{confirm from the full texts of FCBFormer and Fu-TransHNet, and add SegFormer-based polyp work if found}
+Dual-branch designs that combine a CNN and a Transformer exist for polyp segmentation, and
+Fu-TransHNet already weights its branches per pixel, so we do not present a new component. In the full
+texts that we read, FCBFormer and Fu-TransHNet have no boundary prediction that modulates the semantic
+features, and neither reports a parameter-matched control, several seeds or results by polyp size. What
+we add is a controlled study on a pretrained SegFormer-B0: a parameter-matched control, a
+component-by-component ablation, several seeds for the main comparison, and evaluation by polyp size on
+datasets not used for training or model selection. We do not claim higher accuracy than these larger
+models. Our literature search was limited, and we cannot rule out closely related work that we did not
+find. \todo{FCBFormer was read from an HTML copy whose last part was only summarised, so recheck its conclusion; add SegFormer-based polyp work if found}

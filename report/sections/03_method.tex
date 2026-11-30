@@ -53,4 +53,4 @@ with the Lov\'asz-softmax term~\cite{berman2018lovasz}, $\lambda_l=0.5$, $\lambd
 positive-class weight of $2$ in the boundary cross-entropy. Boundary targets are built at full
 resolution from label changes between neighbouring pixels and max-pooled to stride 4. Every model in
 the comparison uses the same $\mathcal{L}_{CE}+\lambda_l\mathcal{L}_{Lov}$; only models with a boundary
-head add the boundary term. \todo{confirm the weights used in the final runs}
+head add the boundary term. These weights are the ones in the configuration file of all runs.
