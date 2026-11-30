@@ -5,10 +5,10 @@ PYTHON := python
 VENV := .venv
 VENV_BIN := $(VENV)/Scripts
 
-PYTHON_VENV := $(VENV_BIN)/python.exe
+PYTHON_VENV := $(VENV_BIN)/python
 PIP := $(PYTHON_VENV) -m pip
-PYTEST := $(VENV_BIN)/pytest.exe
-RUFF := $(VENV_BIN)/ruff.exe
+PYTEST := $(VENV_BIN)/pytest
+RUFF := $(VENV_BIN)/ruff
 
 # Target to create a Python virtual environment
 .venv:

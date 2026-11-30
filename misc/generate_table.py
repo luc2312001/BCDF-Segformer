@@ -29,7 +29,9 @@ print(wrap_row(separator), file=open(FILE, "a"))
 for encoder_name, encoder in tqdm(encoders.items()):
     weights = "<br>".join(encoder["pretrained_settings"].keys())
 
-    model = encoder["encoder"](**encoder["params"], depth=5)
+    params = dict(encoder["params"])
+    params.setdefault("depth", 5)
+    model = encoder["encoder"](**params)
 
     script = "✅" if model._is_torch_scriptable else "❌"
     compile = "✅" if model._is_torch_compilable else "❌"
