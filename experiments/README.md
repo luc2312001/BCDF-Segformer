@@ -30,6 +30,7 @@ unmodified `smp.Segformer` (config `e0_segformer`).
 | Config | Setup |
 |---|---|
 | `e0_segformer` | unmodified SegFormer-B0 (baseline) |
+| `e1star_capacity` | SegFormer-B0 + extra decoder blocks, parameter-matched control (no detail branch) |
 | `e1_concat` | detail branch, concat interaction, top-down decoder, concat fusion, no boundary |
 | `e2_gated` | e1 with gated interaction |
 | `e3_bidir` | e2 with bidirectional decoder |
@@ -39,8 +40,10 @@ unmodified `smp.Segformer` (config `e0_segformer`).
 
 This ladder is simpler than the E-series in the proposal: the decoder here always aggregates
 through the top-down path, so the original SegFormer aggregation (C0) is not a step in it.
-The parameter-matched control (E1*) is not implemented yet; the detail branch adds about 2.5M
-parameters, so a capacity control is needed before claiming that the architecture helps.
+The detail branch adds about 2.5M parameters, so `e1star_capacity` is the capacity control: SegFormer-B0
+plus 4 residual 3x3 Conv-BN-ReLU blocks on the decoder output (6.08M parameters vs 6.14M for
+`e5_full`, 3.72M for `e0_segformer`, binary segmentation). It matches parameters, not FLOPs or latency;
+report all three. Any gain of `e5_full` is only meaningful relative to this control, not to `e0_segformer`.
 
 ## Run
 

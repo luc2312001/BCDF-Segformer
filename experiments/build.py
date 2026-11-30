@@ -6,6 +6,27 @@ import segmentation_models_pytorch as smp
 from segmentation_models_pytorch.losses import LovaszLoss
 
 
+class SegformerExtraCapacity(smp.Segformer):
+    """Capacity control (E1*): SegFormer-B0 with extra residual 3x3 Conv-BN-ReLU blocks on the
+    decoder output (stride 4, 256 channels). No detail branch, no interaction, no boundary.
+    `extra_blocks` is chosen so the parameter count is close to the full BCDF model."""
+
+    def __init__(self, extra_blocks: int = 4, **kwargs):
+        super().__init__(**kwargs)
+        ch = self.decoder.segmentation_channels if hasattr(self.decoder, "segmentation_channels") else 256
+        self.extra = nn.ModuleList(
+            nn.Sequential(nn.Conv2d(ch, ch, 3, padding=1, bias=False), nn.BatchNorm2d(ch), nn.ReLU(inplace=True))
+            for _ in range(extra_blocks)
+        )
+
+    def forward(self, x):
+        features = self.encoder(x)
+        y = self.decoder(features)
+        for block in self.extra:
+            y = y + block(y)
+        return self.segmentation_head(y)
+
+
 def build_model(cfg: dict, num_classes: int, pretrained: bool = True) -> nn.Module:
     """cfg['model']: {kind: segformer|bcdf, <BCDFSegformer switches...>}.
 
@@ -18,6 +39,10 @@ def build_model(cfg: dict, num_classes: int, pretrained: bool = True) -> nn.Modu
     weights = "imagenet" if pretrained else None
     if kind == "segformer":
         return smp.Segformer(encoder_name="mit_b0", encoder_weights=weights, classes=num_classes)
+    if kind == "segformer_wide":
+        return SegformerExtraCapacity(
+            extra_blocks=m.get("extra_blocks", 4), encoder_name="mit_b0", encoder_weights=weights, classes=num_classes
+        )
     if kind == "bcdf":
         m.setdefault("return_boundary_logits", m.get("boundary_mode", "full") != "none")
         return smp.BCDFSegformer(encoder_name="mit_b0", encoder_weights=weights, classes=num_classes, **m)
