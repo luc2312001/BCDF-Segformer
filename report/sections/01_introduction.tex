@@ -24,12 +24,11 @@ polyp datasets, compared with the unmodified model and with a control that has t
 parameters but none of these components?
 
 \textbf{Hypothesis.} The full model obtains a higher foreground Dice and boundary F-score on the unseen
-datasets (CVC-ColonDB, ETIS, CVC-300) than the parameter-matched control, with the largest gain on
+datasets CVC-ColonDB, ETIS and CVC-300 than the parameter-matched control, with the largest gain on
 small polyps. \todo{keep, narrow, or drop after the results; say so explicitly if it is not supported}
 
 \textbf{Contributions.} No single ingredient here is new: dual-branch networks, top-down plus
-bottom-up fusion, scale-adaptive weighting and boundary guidance each have precedent
-(Section~\ref{sec:related}). The contribution is a specific combination on a pretrained hierarchical
+bottom-up fusion, scale-adaptive weighting and boundary guidance each have precedent, as Section~\ref{sec:related} discusses. The contribution is a specific combination on a pretrained hierarchical
 Transformer and a controlled analysis of what each part adds:
 \begin{enumerate}
 \item a dual-branch architecture combining a pretrained MiT-B0 encoder with a lightweight CNN detail encoder, with gated bidirectional interaction between the branches;

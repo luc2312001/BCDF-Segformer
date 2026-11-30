@@ -5,14 +5,15 @@
 \label{sec:data}
 We follow the training and testing protocol of PraNet~\cite{fan2020pranet} and use the data package
 published with its code, a third-party copy of the original datasets. The training pool has $1450$
-images ($900$ from Kvasir-SEG~\cite{jha2020kvasirseg} and $550$ from CVC-ClinicDB). Five test sets are
-used: Kvasir ($100$ images) and CVC-ClinicDB ($62$), which come from the same sources as the training
-pool (``seen''), and CVC-ColonDB ($380$), ETIS ($196$) and CVC-300 ($60$, the EndoScene test set),
-which are never used for training, validation, checkpoint selection or hyperparameters (``unseen'').
+images, of which $900$ come from Kvasir-SEG~\cite{jha2020kvasirseg} and $550$ from CVC-ClinicDB. Five test
+sets are used. Kvasir with $100$ images and CVC-ClinicDB with $62$ come from the same sources as the
+training pool, and we call them seen. CVC-ColonDB with $380$ images, ETIS with $196$ and CVC-300 with $60$,
+the EndoScene test set, are never used for training, validation, checkpoint selection or
+hyperparameters, and we call them unseen.
 
 \begin{table}[t]
 \caption{Datasets as inspected. Polyp area is the mean fraction of image pixels labelled polyp.
-\todo{add the usage conditions and the original publication of each dataset}}
+\todo{add the original publication and the usage conditions of each dataset, checked on the official pages; the automatic lookup failed, so none is verified}}
 \label{tab:data}
 \centering
 \setlength{\tabcolsep}{3pt}
@@ -32,20 +33,20 @@ CVC-300 & unseen test & 60 & $574\times500$ & 3.4\% \\
 
 \paragraph{Inspection and leakage.}
 Every image has a mask, masks contain only the values $0$ and $255$, and no mask is empty. The unseen
-sets contain smaller polyps than the training pool (mean area $3$--$7\%$ against $13\%$), so they differ
-in more than their source. We searched for exact duplicates (file hash) and near-duplicates ($16\times16$
-average hash). Exact duplicates occur only inside single test sets (ColonDB $17$ groups, ETIS $3$, CVC-300
-$2$). No unseen image has a near-duplicate in the training pool ($0/380$, $0/196$, $0/60$), so there is no
-leakage from training into the unseen sets. Two issues remain. First, $58$ near-duplicate groups link
+sets contain smaller polyps than the training pool, with a mean area of $3$ to $7\%$ against $13\%$, so
+they differ in more than their source. We searched for exact duplicates by file hash and for
+near-duplicates by a $16\times16$ average hash. Exact duplicates occur only inside single test sets:
+$17$ groups in ColonDB, $3$ in ETIS and $2$ in CVC-300. No unseen image has a near-duplicate in the training pool: the counts are $0$ of $380$, $0$ of $196$
+and $0$ of $60$. There is therefore no leakage from training into the unseen sets. Two issues remain. First, $58$ near-duplicate groups link
 CVC-ColonDB and CVC-300, with matching file identifiers, so these two unseen sets overlap and are not
 independent evidence. Second, $3$ of the $62$ seen CVC-ClinicDB test images have a near-duplicate in
 the training pool, because the frames come from video sequences and the file names carry no sequence
 identifier; the seen-test scores therefore measure within-source accuracy and not generalization.
 \todo{decide how the overlap is handled in the results: report ColonDB without the images shared with CVC-300, or exclude CVC-300 from any pooled unseen figure}
 
-The validation set is a seeded random $10\%$ ($145$ images) of the training pool and the remaining $1305$ images
+The validation set is a seeded random $10\%$ of the training pool, which is $145$ images, and the remaining $1305$ images
 are used for training. Because of the frame overlap above, the validation score is optimistic for the
-ClinicDB part; it is used only to pick the checkpoint. Preprocessing statistics are the fixed ImageNet mean
+ClinicDB part, and it is used only to pick the checkpoint. Preprocessing statistics are the fixed ImageNet mean
 and standard deviation, so nothing is fitted on test data.
 
 \subsection{Models and baselines}
@@ -54,19 +55,20 @@ All models use an ImageNet-pretrained MiT-B0 encoder from the segmentation-model
 library~\cite{iakubovskii2019smp}, which also supplies the SegFormer decoder and the Lov\'asz loss.
 The comparison contains:
 \begin{itemize}
-\item \textbf{SegFormer-B0} (E0): the unmodified base model, $3.72$M parameters with two output classes.
-\item \textbf{Capacity control} (E1*): SegFormer-B0 with four extra residual $3\times3$ Conv-BN-ReLU blocks
-on the decoder output ($6.08$M parameters). It matches the parameter count of the full model, not its
+\item \textbf{E0, SegFormer-B0:} the unmodified base model, $3.72$M parameters with two output classes.
+\item \textbf{E1*, capacity control:} SegFormer-B0 with four extra residual $3\times3$ Conv-BN-ReLU blocks
+on the decoder output, giving $6.08$M parameters. It matches the parameter count of the full model, not its
 FLOPs or latency, which are reported separately. Any gain of the full model is judged against this
 control.
-\item \textbf{Ladder} (E1--E5): detail branch with concatenation interaction (E1), gated interaction (E2),
-bidirectional decoder (E3), ACSF (E4), and the boundary pathway (E5, the full model, $6.14$M parameters).
-\item \textbf{Single changes to the full model} (A1--A5): boundary head without modulation, no stop-gradient,
+\item \textbf{E1 to E5, the ladder:} a detail branch with concatenation interaction in E1, gated interaction
+in E2, a bidirectional decoder in E3, ACSF in E4, and the boundary pathway in E5, the full model with
+$6.14$M parameters.
+\item \textbf{A1 to A5, single changes to the full model:} boundary head without modulation, no stop-gradient,
 concatenation instead of gating, top-down decoder only, concatenation instead of ACSF.
 \end{itemize}
 The detail encoder, interaction, decoder, ACSF and boundary pathway, the experiment code and the
-configurations were written by the authors; the code was partly generated with AI assistance (see the
-disclosure at the end). Everything else is reused from the library.
+configurations were written by the authors; the code was partly generated with AI assistance as stated in the
+disclosure at the end. Everything else is reused from the library.
 
 \subsection{Training protocol}
 \label{sec:training}
@@ -74,9 +76,9 @@ Images are resized to $352\times352$. Training uses horizontal flipping and rand
 $[0.75,1.25]$ followed by a random crop or padding back to $352\times352$. The optimizer is AdamW with a
 learning rate of $6\times10^{-5}$ for the pretrained encoder and $6\times10^{-4}$ for newly
 initialised modules, weight decay $0.01$, and polynomial decay of power $1$. The batch size is $8$ and
-training runs for \todo{epochs, after the timing test} epochs with mixed precision on GPU. No part of the
+training runs for $50$ epochs with mixed precision on GPU. No part of the
 encoder is frozen. The checkpoint with the best validation mIoU is kept; the test sets are not looked at
-until training is finished. The main comparison uses seeds $0$, $1$ and $2$. Hardware: \todo{GPU model}.
+until training is finished. The main comparison uses seeds $0$, $1$ and $2$. Training and evaluation ran on a single NVIDIA Tesla T4 GPU provided by Google Colab.
 Software: \todo{Python, PyTorch, library versions}.
 
 \subsection{Metrics}
@@ -96,5 +98,5 @@ of the ground-truth mask. This rule was fixed before any final result was availa
 
 \paragraph{Efficiency.}
 We report the number of parameters and the latency and frames per second for batch size 1,
-$352\times352$ input, single precision, on \todo{GPU model}, averaged over $30$ forward passes after $5$
+$352\times352$ input, single precision, on the same Tesla T4, averaged over $30$ forward passes after $5$
 warm-up passes. Numbers measured on different machines are not compared.
