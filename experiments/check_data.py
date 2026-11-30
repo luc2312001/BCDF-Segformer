@@ -17,7 +17,7 @@ from PIL import Image
 
 from .dataset import IMG_EXT
 
-DATASETS = ["kvasir", "clinicdb", "colondb", "etis", "cvc300"]
+DATASETS = ["pranet_train", "kvasir", "clinicdb", "colondb", "etis", "cvc300"]
 
 
 def files(folder: Path) -> dict[str, Path]:

@@ -3,37 +3,50 @@
 
 \subsection{Data}
 \label{sec:data}
-We follow the training and testing protocol of PraNet~\cite{fan2020pranet}. Models are trained on
-Kvasir-SEG~\cite{jha2020kvasirseg} and CVC-ClinicDB. Three further datasets, CVC-ColonDB, ETIS and
-CVC-300 (the EndoScene test set), are used only for testing and never for training, validation,
-checkpoint selection or hyperparameters.
+We follow the training and testing protocol of PraNet~\cite{fan2020pranet} and use the data package
+published with its code, a third-party copy of the original datasets. The training pool has $1450$
+images ($900$ from Kvasir-SEG~\cite{jha2020kvasirseg} and $550$ from CVC-ClinicDB). Five test sets are
+used: Kvasir ($100$ images) and CVC-ClinicDB ($62$), which come from the same sources as the training
+pool (``seen''), and CVC-ColonDB ($380$), ETIS ($196$) and CVC-300 ($60$, the EndoScene test set),
+which are never used for training, validation, checkpoint selection or hyperparameters (``unseen'').
 
 \begin{table}[t]
-\caption{Datasets. \todo{fill from the data inspection (sizes, labels, usage conditions, collection process)}}
+\caption{Datasets as inspected. Polyp area is the mean fraction of image pixels labelled polyp.
+\todo{add the usage conditions and the original publication of each dataset}}
 \label{tab:data}
 \centering
-\begin{tabular}{llll}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrll}
 \toprule
-Dataset & Role & Images & Source and licence \\
+Dataset & Role & Images & Typical image size & Polyp area \\
 \midrule
-Kvasir-SEG & train, val, seen test & \todo{n} & \todo{source, licence} \\
-CVC-ClinicDB & train, val, seen test & \todo{n} & \todo{source, licence} \\
-CVC-ColonDB & unseen test & \todo{n} & \todo{source, licence} \\
-ETIS & unseen test & \todo{n} & \todo{source, licence} \\
-CVC-300 & unseen test & \todo{n} & \todo{source, licence} \\
+Training pool (Kvasir-SEG + ClinicDB) & train, val & 1450 & varied; $384\times288$ for 550 & 13.1\% \\
+Kvasir & seen test & 100 & varied, about $620\times530$ & 15.0\% \\
+CVC-ClinicDB & seen test & 62 & $384\times288$ & 8.0\% \\
+CVC-ColonDB & unseen test & 380 & $574\times500$ & 7.4\% \\
+ETIS & unseen test & 196 & $1225\times966$ & 4.5\% \\
+CVC-300 & unseen test & 60 & $574\times500$ & 3.4\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Inspection and leakage prevention.}
-Before any training we counted images and masks, checked that every image has a mask, looked at
-image sizes and mask values, and searched for exact and near-duplicate images (average hash)
-within and across datasets. A train image that also appears in an unseen test set would be leakage
-and is removed. \todo{report what was found: unpaired files, duplicates, empty masks, image sizes}
-Within the two training datasets, the validation set is $10\%$ of the images and a fixed number of
-images is held out as a seen test set. \todo{state the final split; the current split is random by image, so replace it with the PraNet lists or a sequence-aware split because CVC-ClinicDB frames come from video sequences}
-Preprocessing statistics are the fixed ImageNet mean and standard deviation, so nothing is fitted
-on test data.
+\paragraph{Inspection and leakage.}
+Every image has a mask, masks contain only the values $0$ and $255$, and no mask is empty. The unseen
+sets contain smaller polyps than the training pool (mean area $3$--$7\%$ against $13\%$), so they differ
+in more than their source. We searched for exact duplicates (file hash) and near-duplicates ($16\times16$
+average hash). Exact duplicates occur only inside single test sets (ColonDB $17$ groups, ETIS $3$, CVC-300
+$2$). No unseen image has a near-duplicate in the training pool ($0/380$, $0/196$, $0/60$), so there is no
+leakage from training into the unseen sets. Two issues remain. First, $58$ near-duplicate groups link
+CVC-ColonDB and CVC-300, with matching file identifiers, so these two unseen sets overlap and are not
+independent evidence. Second, $3$ of the $62$ seen CVC-ClinicDB test images have a near-duplicate in
+the training pool, because the frames come from video sequences and the file names carry no sequence
+identifier; the seen-test scores therefore measure within-source accuracy and not generalization.
+\todo{decide how the overlap is handled in the results: report ColonDB without the images shared with CVC-300, or exclude CVC-300 from any pooled unseen figure}
+
+The validation set is a seeded random $10\%$ ($145$ images) of the training pool and the remaining $1305$ images
+are used for training. Because of the frame overlap above, the validation score is optimistic for the
+ClinicDB part; it is used only to pick the checkpoint. Preprocessing statistics are the fixed ImageNet mean
+and standard deviation, so nothing is fitted on test data.
 
 \subsection{Models and baselines}
 \label{sec:models}
