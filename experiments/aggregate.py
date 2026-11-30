@@ -1,0 +1,47 @@
+"""Collect runs/*/results.json into a table (mean +- std over seeds).
+
+python -m experiments.aggregate --runs runs --metric miou
+Seeds are grouped by run name '<config>_s<seed>'. A single seed prints no std (shown as n=1).
+"""
+import argparse
+import json
+import re
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+
+def fmt(vals):
+    if len(vals) == 1:
+        return f"{vals[0] * 100:.2f} (n=1)"
+    return f"{statistics.mean(vals) * 100:.2f} +- {statistics.stdev(vals) * 100:.2f} (n={len(vals)})"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", default="runs")
+    ap.add_argument("--metric", default="miou", choices=["miou", "mdice", "boundary_f"])
+    a = ap.parse_args()
+    groups = defaultdict(list)
+    for p in sorted(Path(a.runs).glob("*/results.json")):
+        m = re.match(r"(.+)_s(\d+)$", p.parent.name)
+        if m:
+            groups[m.group(1)].append(json.loads(p.read_text()))
+    if not groups:
+        print("no results found")
+        return
+    splits = sorted({k for rs in groups.values() for r in rs for k in r if k != "efficiency"})
+    print(f"metric: {a.metric} (x100)\n")
+    print("| config | " + " | ".join(splits) + " | params (M) | latency (ms) |")
+    print("|---|" + "---|" * (len(splits) + 2))
+    for name, rs in groups.items():
+        cells = []
+        for s in splits:
+            vals = [r[s][a.metric] for r in rs if s in r]
+            cells.append(fmt(vals) if vals else "-")
+        eff = rs[0]["efficiency"]
+        print(f"| {name} | " + " | ".join(cells) + f" | {eff['params_M']} | {eff['latency_ms']} |")
+
+
+if __name__ == "__main__":
+    main()

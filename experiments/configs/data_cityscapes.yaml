@@ -1,0 +1,26 @@
+# Cityscapes (19 classes). Needs *_labelTrainIds.png masks (ignore=255) copied/linked as
+# data/cityscapes/<split>/images/<stem>.png and masks/<stem>.png. See experiments/README.md.
+data:
+  root: data/cityscapes
+  splits: data/cityscapes/splits
+  size: [512, 1024]
+  num_classes: 19
+  ignore_index: 255
+  mask_mode: index
+  test_splits:
+    cityscapes_val: data/cityscapes/splits/test_val.txt
+train:
+  epochs: 40
+  batch_size: 4
+  eval_batch_size: 1
+  lr_pretrained: 6.0e-5
+  lr_new: 6.0e-4
+  weight_decay: 0.01
+  poly_power: 1.0
+  amp: true
+  num_workers: 2
+loss:
+  lovasz_weight: 0.5
+  boundary_weight: 0.2
+  boundary_dice_weight: 1.0
+  boundary_positive_weight: 2.0
