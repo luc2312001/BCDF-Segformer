@@ -56,6 +56,16 @@ python -m experiments.train    --data experiments/configs/data_polyp.yaml \
 python -m experiments.evaluate --run runs/e5_full_s0
 ```
 
+Whole matrix (resumable; skips finished runs) and the results table:
+
+```
+python -m experiments.run_matrix --data experiments/configs/data_polyp.yaml --run
+python -m experiments.aggregate --runs runs --metric miou     # also: mdice, boundary_f
+```
+
+`run_matrix.MATRIX` lists the seeds per config (3 for e0, e1star, e5; 1 for the others).
+Report the 1-seed rows as single runs; they do not support claims on their own.
+
 `train` keeps the checkpoint with the best validation mIoU and never looks at the test splits.
 `evaluate` reports mIoU, mean Dice, per-class IoU, boundary F-score (tolerance 2 px), parameters,
 and batch-1 latency/FPS at the evaluation size on the machine it runs on.
