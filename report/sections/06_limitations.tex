@@ -1,3 +1,22 @@
-\section{Limitations}
-\label{sec:limitations}
-\todo{what the results do not establish. Candidates to check against the data: single small encoder (MiT-B0); one seed for most ablation rows; the capacity control matches parameters but not FLOPs or latency; the training set is small (about 1.5 thousand images); the seen-test split is random by image; only five polyp datasets, all from a few centres; no clinical evaluation; the unseen-set size groups contain few images per group.}
+\section{Challenges and Scope}
+\label{sec:challenges}
+The study is deliberately compact. The following challenges and scope conditions follow from the setup in
+Section~\ref{sec:setup}.
+\begin{itemize}
+\item \textbf{Scale.} Only one small encoder (MiT-B0) is used, and the training pool has about
+$1.5$ thousand images. Conclusions are drawn for this setting and remain to be tested with larger encoders and larger training sets.
+\item \textbf{Seeds.} The three main models use three seeds; the other ablation rows use one seed, so
+differences between them are indicative only.
+\item \textbf{Control.} The capacity control matches the parameter count of the full model but not its
+FLOPs or latency; a different control could give a different margin.
+\item \textbf{Data.} Five public polyp datasets from a few centres are used. CVC-ColonDB and CVC-300
+overlap (Section~\ref{sec:data}), so they are not independent evidence. The seen test sets share
+sources, and for CVC-ClinicDB video frames, with the training pool, so they measure within-source
+accuracy only. The unseen sets also contain smaller polyps than the training pool, so a drop on them
+mixes domain shift with polyp size.
+\item \textbf{Size groups.} Each size group of an unseen test set contains few images ($20$ to $127$), so
+group-level differences are noisy.
+\item \textbf{Clinical use.} No clinical evaluation was done, and the Dice and boundary scores say
+nothing about detection in practice.
+\end{itemize}
+\todo{add what the final results do and do not establish, once they exist}
