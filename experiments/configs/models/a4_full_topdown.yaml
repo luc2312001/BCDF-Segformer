@@ -1,0 +1,4 @@
+name: a4_full_topdown
+model:
+  kind: bcdf
+  decoder_mode: topdown

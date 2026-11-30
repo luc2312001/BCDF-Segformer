@@ -1,0 +1,87 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data}
+\label{sec:data}
+We follow the training and testing protocol of PraNet~\cite{fan2020pranet}. Models are trained on
+Kvasir-SEG~\cite{jha2020kvasirseg} and CVC-ClinicDB. Three further datasets, CVC-ColonDB, ETIS and
+CVC-300 (the EndoScene test set), are used only for testing and never for training, validation,
+checkpoint selection or hyperparameters.
+
+\begin{table}[t]
+\caption{Datasets. \todo{fill from the data inspection (sizes, labels, usage conditions, collection process)}}
+\label{tab:data}
+\centering
+\begin{tabular}{llll}
+\toprule
+Dataset & Role & Images & Source and licence \\
+\midrule
+Kvasir-SEG & train, val, seen test & \todo{n} & \todo{source, licence} \\
+CVC-ClinicDB & train, val, seen test & \todo{n} & \todo{source, licence} \\
+CVC-ColonDB & unseen test & \todo{n} & \todo{source, licence} \\
+ETIS & unseen test & \todo{n} & \todo{source, licence} \\
+CVC-300 & unseen test & \todo{n} & \todo{source, licence} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Inspection and leakage prevention.}
+Before any training we counted images and masks, checked that every image has a mask, looked at
+image sizes and mask values, and searched for exact and near-duplicate images (average hash)
+within and across datasets. A train image that also appears in an unseen test set would be leakage
+and is removed. \todo{report what was found: unpaired files, duplicates, empty masks, image sizes}
+Within the two training datasets, the validation set is $10\%$ of the images and a fixed number of
+images is held out as a seen test set. \todo{state the final split; the current split is random by image, so replace it with the PraNet lists or a sequence-aware split because CVC-ClinicDB frames come from video sequences}
+Preprocessing statistics are the fixed ImageNet mean and standard deviation, so nothing is fitted
+on test data.
+
+\subsection{Models and baselines}
+\label{sec:models}
+All models use an ImageNet-pretrained MiT-B0 encoder from the segmentation-models-pytorch
+library~\cite{iakubovskii2019smp}, which also supplies the SegFormer decoder and the Lov\'asz loss.
+The comparison contains:
+\begin{itemize}
+\item \textbf{SegFormer-B0} (E0): the unmodified base model, $3.72$M parameters with two output classes.
+\item \textbf{Capacity control} (E1*): SegFormer-B0 with four extra residual $3\times3$ Conv-BN-ReLU blocks
+on the decoder output ($6.08$M parameters). It matches the parameter count of the full model, not its
+FLOPs or latency, which are reported separately. Any gain of the full model is judged against this
+control.
+\item \textbf{Ladder} (E1--E5): detail branch with concatenation interaction (E1), gated interaction (E2),
+bidirectional decoder (E3), ACSF (E4), and the boundary pathway (E5, the full model, $6.14$M parameters).
+\item \textbf{Single changes to the full model} (A1--A5): boundary head without modulation, no stop-gradient,
+concatenation instead of gating, top-down decoder only, concatenation instead of ACSF.
+\end{itemize}
+The detail encoder, interaction, decoder, ACSF and boundary pathway, the experiment code and the
+configurations were written by the authors; the code was partly generated with AI assistance (see the
+disclosure at the end). Everything else is reused from the library.
+
+\subsection{Training protocol}
+\label{sec:training}
+Images are resized to $352\times352$. Training uses horizontal flipping and random scaling in
+$[0.75,1.25]$ followed by a random crop or padding back to $352\times352$. The optimizer is AdamW with a
+learning rate of $6\times10^{-5}$ for the pretrained encoder and $6\times10^{-4}$ for newly
+initialised modules, weight decay $0.01$, and polynomial decay of power $1$. The batch size is $8$ and
+training runs for \todo{epochs, after the timing test} epochs with mixed precision on GPU. No part of the
+encoder is frozen. The checkpoint with the best validation mIoU is kept; the test sets are not looked at
+until training is finished. The main comparison uses seeds $0$, $1$ and $2$. Hardware: \todo{GPU model}.
+Software: \todo{Python, PyTorch, library versions}.
+
+\subsection{Metrics}
+\label{sec:metrics}
+Let $P$ and $G$ be the predicted and ground-truth polyp pixels of an image. We report the foreground Dice
+$2|P\cap G|/(|P|+|G|)$ and IoU $|P\cap G|/|P\cup G|$ per image and average over the images of a test
+set, which is the usual convention in polyp segmentation. Both are overlap measures, so they
+under-weight thin border errors and are dominated by large polyps. As a border measure we report the
+boundary F-score, the harmonic mean of boundary precision and recall, where a predicted edge pixel
+counts as correct if it lies within $2$ pixels of a ground-truth edge pixel at the evaluation
+resolution. It ignores errors in the interior of the mask. The mIoU averaged over the background and
+polyp classes is also stored but is not used for comparison with the literature.
+
+\paragraph{Polyp-size groups.}
+Within each test set, images are split into three equal-sized groups (small, medium, large) by the area
+of the ground-truth mask. This rule was fixed before any final result was available.
+
+\paragraph{Efficiency.}
+We report the number of parameters and the latency and frames per second for batch size 1,
+$352\times352$ input, single precision, on \todo{GPU model}, averaged over $30$ forward passes after $5$
+warm-up passes. Numbers measured on different machines are not compared.

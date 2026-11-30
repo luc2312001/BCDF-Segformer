@@ -1,0 +1,7 @@
+name: e1_concat
+model:
+  kind: bcdf
+  interaction_mode: concat
+  decoder_mode: topdown
+  scale_fusion: concat
+  boundary_mode: none

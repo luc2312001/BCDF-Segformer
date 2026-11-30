@@ -107,6 +107,11 @@ class BCDFSegformer(SegmentationModel):
         return_boundary: bool = False,
         return_boundary_logits: bool = False,
         aux_params: Optional[dict] = None,
+        interaction_mode: str = "gated",
+        decoder_mode: str = "bidirectional",
+        scale_fusion: str = "acsf",
+        boundary_mode: str = "full",
+        boundary_detach: bool = True,
         **kwargs: dict[str, Any],
     ):
         super().__init__()
@@ -118,6 +123,10 @@ class BCDFSegformer(SegmentationModel):
         if return_boundary and return_boundary_logits:
             raise ValueError(
                 "Set only one of return_boundary and return_boundary_logits."
+            )
+        if boundary_mode == "none" and (return_boundary or return_boundary_logits):
+            raise ValueError(
+                "boundary_mode='none' has no boundary head; disable return_boundary*."
             )
         self.return_boundary = return_boundary
         self.return_boundary_logits = return_boundary_logits
@@ -141,6 +150,11 @@ class BCDFSegformer(SegmentationModel):
             encoder_depth=encoder_depth,
             shared_channels=shared_channels,
             detail_channels=detail_channels,
+            interaction_mode=interaction_mode,
+            decoder_mode=decoder_mode,
+            scale_fusion=scale_fusion,
+            boundary_mode=boundary_mode,
+            boundary_detach=boundary_detach,
         )
         self.segmentation_head = SegmentationHead(
             in_channels=shared_channels,
@@ -185,13 +199,15 @@ class BCDFSegformer(SegmentationModel):
                 mode="bilinear",
                 align_corners=False,
             )
-        boundary_logits_full = F.interpolate(
-            boundary_logits,
-            size=x.shape[-2:],
-            mode="bilinear",
-            align_corners=False,
-        )
-        boundary = torch.sigmoid(boundary_logits_full)
+        boundary = None
+        if boundary_logits is not None:
+            boundary_logits_full = F.interpolate(
+                boundary_logits,
+                size=x.shape[-2:],
+                mode="bilinear",
+                align_corners=False,
+            )
+            boundary = torch.sigmoid(boundary_logits_full)
 
         if self.classification_head is not None:
             labels = self.classification_head(semantic_features[-1])

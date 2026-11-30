@@ -1,0 +1,51 @@
+% CO3133 project report, Springer LNCS format (llncs.cls).
+% Do not change margins or font sizes. Compile: pdfLaTeX -> BibTeX -> pdfLaTeX x2 (or latexmk -pdf main.tex).
+% Sections live in sections/*.tex. Every \todo{...} is shown in red in the PDF and must be removed
+% before submission. Every number must come from runs/*/results.json.
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Boundary-Guided Bidirectional Cross-Scale Fusion for Dual-Branch SegFormer in Polyp Segmentation} % TODO final title
+\titlerunning{BCDF-SegFormer for Polyp Segmentation}
+
+\author{Author One \and Author Two \and Author Three} % TODO real names
+\authorrunning{A. One et al.}
+\institute{Institution, City, Country\\
+\email{\{author1,author2,author3\}@example.com}} % TODO institute and e-mails
+
+\maketitle
+
+\begin{abstract}
+% Write last. 150--250 words: problem, method, protocol, main result with numbers, limitation.
+Polyp segmentation models often lose accuracy on data from a different source, and small polyps and
+thin borders are the hardest cases. We study BCDF-SegFormer, a dual-branch extension of SegFormer-B0
+with a convolutional detail branch, gated cross-branch interaction, a bidirectional cross-scale
+decoder, adaptive cross-scale fusion, and boundary-guided refinement.
+\todo{protocol in one sentence, headline numbers with variability against the parameter-matched control, and what the results do not establish}
+\keywords{Polyp segmentation \and SegFormer \and Boundary-aware learning \and Cross-scale fusion.}
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_setup}
+\input{sections/05_results}
+\input{sections/06_limitations}
+\input{sections/07_conclusion}
+
+\section*{Acknowledgements and AI disclosure}
+\todo{state any AI assistance. At least: parts of the model code and of this report were drafted with AI assistance; the authors checked the technical content and are responsible for all claims and references. Add translation or language editing if used.}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

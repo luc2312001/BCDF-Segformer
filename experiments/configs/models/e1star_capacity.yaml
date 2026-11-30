@@ -1,0 +1,4 @@
+name: e1star_capacity
+model:
+  kind: segformer_wide
+  extra_blocks: 4

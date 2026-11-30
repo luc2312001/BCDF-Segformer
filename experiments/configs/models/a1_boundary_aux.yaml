@@ -1,0 +1,4 @@
+name: a1_boundary_aux
+model:
+  kind: bcdf
+  boundary_mode: aux

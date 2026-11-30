@@ -1,0 +1,45 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Segmentation backbones.}
+Encoder--decoder CNNs such as U-Net~\cite{ronneberger2015unet} combine low-level and high-level
+features. SegFormer~\cite{xie2021segformer} replaces the CNN encoder with a hierarchical Transformer
+(MiT) and a lightweight all-MLP decoder, and is the starting point of this work.
+
+\paragraph{Dual-branch and real-time networks.}
+BiSeNet~\cite{yu2018bisenet} separates a spatial-detail path from a context path. DDRNet~\cite{hong2021ddrnet}
+keeps a high-resolution branch alongside a deep low-resolution branch with repeated fusion, and
+PIDNet~\cite{xu2023pidnet} adds a third branch dedicated to boundaries. These networks are designed
+around CNN backbones for real-time scene parsing. Our model keeps a pretrained hierarchical
+Transformer as the semantic encoder and adds the detail branch next to it.
+
+\paragraph{Multi-scale aggregation.}
+FPN~\cite{lin2017fpn} propagates semantics top-down, PANet~\cite{liu2018panet} adds a bottom-up path,
+and BiFPN~\cite{tan2020efficientdet} learns weights for bidirectional fusion. Attention to
+scale~\cite{chen2016attention} and hierarchical multi-scale attention~\cite{tao2020hierarchical}
+learn how to weight different scales. Our decoder follows the top-down plus bottom-up design, and
+ACSF applies per-pixel softmax weights to its four outputs.
+
+\paragraph{Boundary-aware segmentation.}
+Gated-SCNN~\cite{takikawa2019gscnn} uses a gated shape stream, BFP~\cite{ding2019bfp} propagates
+features under boundary guidance, decoupled body and edge supervision~\cite{li2020decoupled}
+supervises edges and body separately, and SegFix~\cite{yuan2020segfix} refines predictions near
+boundaries. Our boundary pathway predicts a boundary map and uses it as a gate on the semantic
+feature through a residual modulation.
+
+\paragraph{Polyp segmentation.}
+PraNet~\cite{fan2020pranet} and Polyp-PVT~\cite{dong2023polypvt} are widely used baselines, and
+the training and test protocol of PraNet is the one we follow (Section~\ref{sec:setup}).
+Hybrid designs that combine a CNN and a Transformer branch have been proposed for polyps, for
+example FCBFormer~\cite{sanderson2022fcbformer} and Fu-TransHNet~\cite{wang2023futranshnet}.
+A different line distills foundation models into small networks and evaluates on unseen
+datasets: Polyp-DiFoM~\cite{agnihotri2025difom} and LiteBounD~\cite{agnihotri2026litebound}, the
+latter with boundary-guided distillation. We do not use foundation models.
+
+\paragraph{How this work differs.}
+Dual-branch CNN--Transformer designs and boundary guidance both exist for polyp segmentation, so
+we do not present a new component. What we add is a controlled study on a pretrained SegFormer-B0:
+a parameter-matched control, a component-by-component ablation, several seeds for the main
+comparison, and evaluation by polyp size on datasets not used for training or model selection.
+Our literature search was limited, and we cannot rule out closely related work that we did not find.
+\todo{read the full texts of the closest papers (FCBFormer, Fu-TransHNet, SegFormer-based polyp work) and state the exact difference}

@@ -1,0 +1,7 @@
+name: e2_gated
+model:
+  kind: bcdf
+  interaction_mode: gated
+  decoder_mode: topdown
+  scale_fusion: concat
+  boundary_mode: none

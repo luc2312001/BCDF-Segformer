@@ -1,0 +1,7 @@
+name: e4_acsf
+model:
+  kind: bcdf
+  interaction_mode: gated
+  decoder_mode: bidirectional
+  scale_fusion: acsf
+  boundary_mode: none
