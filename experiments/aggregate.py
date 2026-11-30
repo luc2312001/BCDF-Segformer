@@ -20,7 +20,7 @@ def fmt(vals):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
-    ap.add_argument("--metric", default="miou", choices=["miou", "mdice", "boundary_f"])
+    ap.add_argument("--metric", default="miou", choices=["miou", "mdice", "boundary_f", "dice_small", "dice_medium", "dice_large"])
     a = ap.parse_args()
     groups = defaultdict(list)
     for p in sorted(Path(a.runs).glob("*/results.json")):
@@ -37,7 +37,7 @@ def main():
     for name, rs in groups.items():
         cells = []
         for s in splits:
-            vals = [r[s][a.metric] for r in rs if s in r]
+            vals = [v for r in rs if s in r for v in [value(r[s], a.metric)] if v is not None]
             cells.append(fmt(vals) if vals else "-")
         eff = rs[0]["efficiency"]
         print(f"| {name} | " + " | ".join(cells) + f" | {eff['params_M']} | {eff['latency_ms']} |")

@@ -66,7 +66,7 @@ Whole matrix (resumable; skips finished runs) and the results table:
 
 ```
 python -m experiments.run_matrix --data experiments/configs/data_polyp.yaml --run
-python -m experiments.aggregate --runs runs --metric miou     # also: mdice, boundary_f
+python -m experiments.aggregate --runs runs --metric miou     # also: mdice, boundary_f, dice_small, dice_medium, dice_large
 ```
 
 `run_matrix.MATRIX` lists the seeds per config (3 for e0, e1star, e5; 1 for the others).

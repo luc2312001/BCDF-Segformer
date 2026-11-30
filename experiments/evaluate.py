@@ -7,6 +7,7 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import yaml
 from torch.utils.data import DataLoader
@@ -19,15 +20,29 @@ from .metrics import ConfusionMatrix, boundary_f
 @torch.no_grad()
 def evaluate_split(model, loader, device, num_classes, ignore):
     model.eval()
-    cm, bf = ConfusionMatrix(num_classes, ignore), []
+    cm, bf, area, dice = ConfusionMatrix(num_classes, ignore), [], [], []
     for x, y in loader:
         pred = seg_logits(model(x.to(device))).argmax(1).cpu()
         cm.update(pred, y)
         for p, g in zip(pred.numpy(), y.numpy()):
             bf.append(boundary_f(p, g, tol=2, ignore=ignore))
+            if num_classes == 2:  # binary: foreground (class 1) Dice and ground-truth area per image
+                gt, pr = g == 1, p == 1
+                area.append(gt.mean())
+                dice.append((2 * (gt & pr).sum() + 1e-7) / (gt.sum() + pr.sum() + 1e-7))
     s = cm.scores()
     s["boundary_f"] = sum(bf) / max(1, len(bf))
     s["n_images"] = len(bf)
+    if area:
+        # Size groups are fixed in advance: terciles of the ground-truth foreground area within this
+        # test set (small / medium / large), decided before looking at any final result.
+        a, d = np.array(area), np.array(dice)
+        q1, q2 = np.quantile(a, [1 / 3, 2 / 3])
+        groups = {"small": a <= q1, "medium": (a > q1) & (a <= q2), "large": a > q2}
+        s["by_gt_area"] = {
+            k: {"n": int(m.sum()), "dice": float(d[m].mean()) if m.any() else None} for k, m in groups.items()
+        }
+        s["area_tercile_cuts"] = [float(q1), float(q2)]
     return s
 
 
