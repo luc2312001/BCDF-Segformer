@@ -17,6 +17,12 @@ def fmt(vals):
     return f"{statistics.mean(vals) * 100:.2f} +- {statistics.stdev(vals) * 100:.2f} (n={len(vals)})"
 
 
+def value(result: dict, metric: str):
+    if metric.startswith("dice_"):  # per size group, binary tasks only
+        return (result.get("by_gt_area", {}).get(metric[5:]) or {}).get("dice")
+    return result[metric]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
