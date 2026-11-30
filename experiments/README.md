@@ -47,8 +47,14 @@ report all three. Any gain of `e5_full` is only meaningful relative to this cont
 
 ## Run
 
+On Colab, use `notebooks/colab_run.ipynb` (GPU check, install, data import, inspection, splits, timing test, runs, results table).
+
 ```
 # polyp: data/polyp/<dataset>/{images,masks}, datasets kvasir, clinicdb, colondb, etis, cvc300
+# copy a downloaded dataset into that layout (matches masks to images by file stem):
+python -m experiments.import_dataset --name etis --images <originals dir> --masks <masks dir> [--mask-suffix _mask]
+# inspect it: counts, unpaired files, sizes, mask values, duplicates within and across datasets:
+python -m experiments.check_data --root data/polyp
 python -m experiments.make_splits --root data/polyp --seed 0
 
 python -m experiments.train    --data experiments/configs/data_polyp.yaml \
