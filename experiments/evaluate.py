@@ -20,7 +20,7 @@ from .metrics import ConfusionMatrix, boundary_f
 @torch.no_grad()
 def evaluate_split(model, loader, device, num_classes, ignore):
     model.eval()
-    cm, bf, area, dice = ConfusionMatrix(num_classes, ignore), [], [], []
+    cm, bf, area, dice, fiou = ConfusionMatrix(num_classes, ignore), [], [], [], []
     for x, y in loader:
         pred = seg_logits(model(x.to(device))).argmax(1).cpu()
         cm.update(pred, y)
@@ -30,12 +30,16 @@ def evaluate_split(model, loader, device, num_classes, ignore):
                 gt, pr = g == 1, p == 1
                 area.append(gt.mean())
                 dice.append((2 * (gt & pr).sum() + 1e-7) / (gt.sum() + pr.sum() + 1e-7))
+                fiou.append(((gt & pr).sum() + 1e-7) / ((gt | pr).sum() + 1e-7))
     s = cm.scores()
     s["boundary_f"] = sum(bf) / max(1, len(bf))
     s["n_images"] = len(bf)
     if area:
         # Size groups are fixed in advance: terciles of the ground-truth foreground area within this
         # test set (small / medium / large), decided before looking at any final result.
+        # Foreground (polyp) Dice / IoU averaged over images: the usual polyp-segmentation "mDice"/"mIoU".
+        # `miou`/`mdice` above average the background and polyp classes over the whole split instead.
+        s["fg_dice"], s["fg_iou"] = float(np.mean(dice)), float(np.mean(fiou))
         a, d = np.array(area), np.array(dice)
         q1, q2 = np.quantile(a, [1 / 3, 2 / 3])
         groups = {"small": a <= q1, "medium": (a > q1) & (a <= q2), "large": a > q2}

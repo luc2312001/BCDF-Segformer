@@ -1,0 +1,56 @@
+\section{Proposed Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.png}
+\caption{Overview of BCDF-SegFormer. \todo{check the figure against the final code}}
+\label{fig:arch}
+\end{figure}
+
+An input image $X\in\mathbb{R}^{N\times 3\times H\times W}$ is processed by two parallel encoders: the
+MiT-B0 semantic encoder gives features $F_1,\dots,F_4$ at strides $4,8,16,32$, and a lightweight CNN
+detail encoder gives $D_1,\dots,D_4$ at the same strides. Both are projected to a shared width $d=64$
+by $1\times1$ convolutions, giving $\tilde F_i,\tilde D_i$. All $3\times3$ convolutions after this
+point are depthwise separable.
+
+\paragraph{Gated bidirectional interaction.}
+Let $C_i=\mathrm{Concat}[\tilde F_i,\tilde D_i]$. Two gates with separate parameters
+$G^{s\to d}_i,G^{d\to s}_i\in[0,1]^{d\times H_i\times W_i}$ are computed from $C_i$ by
+Conv-BN-ReLU followed by a $1\times1$ convolution and a sigmoid. The updates are computed in
+parallel from the original features:
+\begin{equation}
+D'_i=\tilde D_i\odot(1+G^{s\to d}_i),\qquad F'_i=\tilde F_i+G^{d\to s}_i\odot\tilde D_i,
+\end{equation}
+and fused as $Z_i=\mathrm{ReLU}(\mathrm{BN}(\mathrm{Conv}_{1\times1}[F'_i,D'_i]))$.
+
+\paragraph{Bidirectional cross-scale decoder.}
+A top-down pass sets $T_4=Z_4$ and $T_i=\Phi^{TD}_i(Z_i,\mathrm{Up}(T_{i+1}))$ for $i=3,2,1$.
+A bottom-up pass sets $U_1=T_1$ and $U_i=\Phi^{BU}_i(T_i,\mathrm{Down}(U_{i-1}))$ for $i=2,3,4$,
+where $\Phi$ concatenates its inputs and applies a $3\times3$ Conv-BN-ReLU.
+
+\paragraph{Adaptive cross-scale fusion (ACSF).}
+The four decoder outputs are resized to stride 4 and concatenated. A $1\times1$ convolution gives
+four scale logits per pixel, and a softmax over the scale dimension gives weights $A_i(u,v)$ with
+$\sum_i A_i(u,v)=1$:
+\begin{equation}
+F_{\mathrm{ACSF}}=\sum_{i=1}^{4}A_i\odot\bar U_i .
+\end{equation}
+
+\paragraph{Boundary-guided refinement.}
+A boundary head predicts a boundary logit map $L_b$ from $F_{\mathrm{ACSF}}$ and the projected $D_1$.
+A spatial gate $G_b=\sigma(\mathrm{Conv}_{3\times3}(\mathrm{sg}(\sigma(L_b))))$ modulates the fused feature residually,
+\begin{equation}
+F_{\mathrm{refined}}=F_{\mathrm{ACSF}}+\mathrm{Conv}_{3\times3}\big(F_{\mathrm{ACSF}}\odot(1+G_b)\big),
+\end{equation}
+where $\mathrm{sg}(\cdot)$ is a stop-gradient, so the boundary head is trained only by its own loss.
+A $1\times1$ convolution classifies $F_{\mathrm{refined}}$.
+
+\paragraph{Objective.}
+The loss is
+$\mathcal{L}=\mathcal{L}_{CE}+\lambda_l\mathcal{L}_{Lov}+\lambda_b(\mathcal{L}_{WBCE}+\mathcal{L}_{Dice})$,
+with the Lov\'asz-softmax term~\cite{berman2018lovasz}, $\lambda_l=0.5$, $\lambda_b=0.2$, and a
+positive-class weight of $2$ in the boundary cross-entropy. Boundary targets are built at full
+resolution from label changes between neighbouring pixels and max-pooled to stride 4. Every model in
+the comparison uses the same $\mathcal{L}_{CE}+\lambda_l\mathcal{L}_{Lov}$; only models with a boundary
+head add the boundary term. \todo{confirm the weights used in the final runs}

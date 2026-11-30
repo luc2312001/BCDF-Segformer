@@ -1,0 +1,39 @@
+\section{Introduction and Contributions}
+\label{sec:intro}
+
+Polyp segmentation assigns a polyp or background label to every pixel of a colonoscopy frame. The
+input is an RGB endoscopic image and the output is a binary mask of the lesion, which can help an
+endoscopist see where a polyp starts and ends. The task is hard for three reasons: polyps vary in
+size, shape and colour, their borders are often low-contrast, and a model trained on images from one
+source can degrade sharply on another. As one illustration, a U-Net baseline reaches a Dice of
+$81.8$ on Kvasir-SEG but only $39.8$ on ETIS in the evaluation reported by
+Agnihotri et al.~\cite{agnihotri2025difom}. Segmentation quality on unseen data, on small
+polyps, and along the lesion border is therefore the quantity of interest rather than overall
+accuracy on the training distribution.
+
+SegFormer~\cite{xie2021segformer} pairs a hierarchical Mix Transformer (MiT) encoder with a
+lightweight all-MLP decoder and is a natural compact backbone. Its deep features carry strong
+semantics but limited spatial precision, because resolution decreases at every stage, and its
+decoder projects each scale independently before fusing them, so the scales do not interact. Both
+properties may matter for small polyps and thin borders.
+
+\textbf{Research question.} Under the same pretrained SegFormer-B0 backbone and the same training
+budget, does adding a convolutional detail branch with gated interaction, bidirectional cross-scale
+decoding, adaptive scale fusion, and boundary-guided refinement improve segmentation on unseen
+polyp datasets, compared with the unmodified model and with a control that has the same number of
+parameters but none of these components?
+
+\textbf{Hypothesis.} The full model obtains a higher foreground Dice and boundary F-score on the unseen
+datasets (CVC-ColonDB, ETIS, CVC-300) than the parameter-matched control, with the largest gain on
+small polyps. \todo{keep, narrow, or drop after the results; say so explicitly if it is not supported}
+
+\textbf{Contributions.} No single ingredient here is new: dual-branch networks, top-down plus
+bottom-up fusion, scale-adaptive weighting and boundary guidance each have precedent
+(Section~\ref{sec:related}). The contribution is a specific combination on a pretrained hierarchical
+Transformer and a controlled analysis of what each part adds:
+\begin{enumerate}
+\item a dual-branch architecture combining a pretrained MiT-B0 encoder with a lightweight CNN detail encoder, with gated bidirectional interaction between the branches;
+\item a bidirectional cross-scale decoder followed by adaptive cross-scale fusion (ACSF) and a boundary pathway whose predicted map modulates the semantic feature;
+\item an evaluation protocol with a parameter-matched control, a component ablation, and multiple seeds for the main comparison, with polyp-size groups fixed before the final results were seen.
+\end{enumerate}
+We make no claim of state-of-the-art accuracy. \todo{confirm the contribution list against the final results}

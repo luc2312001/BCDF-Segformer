@@ -20,13 +20,13 @@ def fmt(vals):
 def value(result: dict, metric: str):
     if metric.startswith("dice_"):  # per size group, binary tasks only
         return (result.get("by_gt_area", {}).get(metric[5:]) or {}).get("dice")
-    return result[metric]
+    return result.get(metric)  # None when a run was evaluated by an older version: skipped in the table
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
-    ap.add_argument("--metric", default="miou", choices=["miou", "mdice", "boundary_f", "dice_small", "dice_medium", "dice_large"])
+    ap.add_argument("--metric", default="miou", choices=["fg_dice", "fg_iou", "miou", "mdice", "boundary_f", "dice_small", "dice_medium", "dice_large"])
     a = ap.parse_args()
     groups = defaultdict(list)
     for p in sorted(Path(a.runs).glob("*/results.json")):
