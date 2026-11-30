@@ -79,7 +79,8 @@ initialised modules, weight decay $0.01$, and polynomial decay of power $1$. The
 training runs for $50$ epochs with mixed precision on GPU. No part of the
 encoder is frozen. The checkpoint with the best validation mIoU is kept; the test sets are not looked at
 until training is finished. The main comparison uses seeds $0$, $1$ and $2$. Training and evaluation ran on a single NVIDIA Tesla T4 GPU provided by Google Colab.
-Software: \todo{Python, PyTorch, library versions}.
+Software: Python $3.13.16$ and PyTorch $2.14.1$ with CUDA $13.0$, with the segmentation-models-pytorch
+code of this repository, version $0.6.1$.dev0, installed from source, and timm $1.0.31$.
 
 \subsection{Metrics}
 \label{sec:metrics}
