@@ -16,12 +16,13 @@ hyperparameters, and we call them unseen.
 The datasets are credited in the acknowledgements.}
 \label{tab:data}
 \centering
-\setlength{\tabcolsep}{3pt}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{llrll}
 \toprule
 Dataset & Role & Images & Typical image size & Polyp area \\
 \midrule
-Training pool (Kvasir-SEG + ClinicDB) & train, val & 1450 & varied; $384\times288$ for 550 & 13.1\% \\
+Training pool & train, val & 1450 & mixed & 13.1\% \\
 Kvasir & seen test & 100 & varied, about $620\times530$ & 15.0\% \\
 CVC-ClinicDB & seen test & 62 & $384\times288$ & 8.0\% \\
 CVC-ColonDB & unseen test & 380 & $574\times500$ & 7.4\% \\
@@ -65,8 +66,10 @@ control.
 \item \textbf{E1 to E5, the ladder:} a detail branch with concatenation interaction in E1, gated interaction
 in E2, a bidirectional decoder in E3, ACSF in E4, and the boundary pathway in E5, the full model with
 $6.14$M parameters.
-\item \textbf{A1 to A5, single changes to the full model:} boundary head without modulation, no stop-gradient,
-concatenation instead of gating, top-down decoder only, concatenation instead of ACSF.
+\item \textbf{A1 and A3, single changes to the full model:} a boundary head without modulation in A1 and
+concatenation instead of gating in A3. The design also listed a variant without stop-gradient, one with a
+top-down decoder only, and one with concatenation instead of ACSF, but these were not run because the
+compute was limited.
 \end{itemize}
 The detail encoder, interaction, decoder, ACSF and boundary pathway, the experiment code and the
 configurations were written by the authors; the code was partly generated with AI assistance as stated in the

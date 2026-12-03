@@ -30,7 +30,12 @@ Polyp segmentation models often lose accuracy on data from a different source, a
 thin borders are the hardest cases. We study BCDF-SegFormer, a dual-branch extension of SegFormer-B0
 with a convolutional detail branch, gated cross-branch interaction, a bidirectional cross-scale
 decoder, adaptive cross-scale fusion, and boundary-guided refinement.
-\todo{protocol in one sentence, headline numbers with variability against the parameter-matched control, and what the results do not establish}
+We train on Kvasir-SEG and CVC-ClinicDB with the PraNet protocol and test on CVC-ColonDB, ETIS and CVC-300,
+which are never used for training or model selection, and compare with a control that has the same number of
+parameters. With three seeds, the full model reaches a foreground Dice of $73.9\pm0.5$, $71.7\pm2.4$ and
+$89.2\pm0.9$ on the three sets, against $72.5\pm0.4$, $70.2\pm0.7$ and $87.9\pm0.4$ for the control, and a higher
+boundary F-score on two of them. The margin is clear on ColonDB and uncertain on ETIS. We do not establish a
+larger gain on small polyps or a contribution of a single component.
 \keywords{Polyp segmentation \and SegFormer \and Boundary-aware learning \and Cross-scale fusion.}
 \end{abstract}
 

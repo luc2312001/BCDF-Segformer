@@ -1,3 +1,12 @@
 \section{Conclusion}
 \label{sec:conclusion}
-\todo{restate the claim that the evidence supports, with the headline numbers and their variability, and nothing stronger; say what remains to be established}
+We studied a dual-branch extension of SegFormer-B0 for polyp segmentation, with a convolutional detail
+branch, gated interaction, a bidirectional cross-scale decoder, adaptive scale fusion and a boundary
+pathway, and compared it with the unmodified model and with a control that has the same number of
+parameters. With three seeds, the full model reached a foreground Dice of $73.9\pm0.5$ on ColonDB,
+$71.7\pm2.4$ on ETIS and $89.2\pm0.9$ on CVC-300, against $72.5\pm0.4$, $70.2\pm0.7$ and $87.9\pm0.4$ for
+the control. The margin is clear on ColonDB, uncertain on ETIS, and the boundary F-score is higher by $1.7$
+and $2.4$ points on ColonDB and CVC-300. A larger gain on small polyps was not established, and the one-seed
+ablation rows do not allow the gain to be assigned to a single component. The experiments use one small
+encoder, a pool of $1450$ training images and three seeds, so the conclusions are drawn for this setting
+and remain to be tested with larger encoders, more seeds and larger training sets.

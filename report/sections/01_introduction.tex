@@ -25,7 +25,8 @@ parameters but none of these components?
 
 \textbf{Hypothesis.} The full model obtains a higher foreground Dice and boundary F-score on the unseen
 datasets CVC-ColonDB, ETIS and CVC-300 than the parameter-matched control, with the largest gain on
-small polyps. \todo{keep, narrow, or drop after the results; say so explicitly if it is not supported}
+small polyps. Section~\ref{sec:results} shows that the first part is supported by a small margin and that
+the part about small polyps is not established.
 
 \textbf{Contributions.} No single ingredient here is new: dual-branch networks, top-down plus
 bottom-up fusion, scale-adaptive weighting and boundary guidance each have precedent, as Section~\ref{sec:related} discusses. The contribution is a specific combination on a pretrained hierarchical
@@ -35,4 +36,4 @@ Transformer and a controlled analysis of what each part adds:
 \item a bidirectional cross-scale decoder followed by adaptive cross-scale fusion (ACSF) and a boundary pathway whose predicted map modulates the semantic feature;
 \item an evaluation protocol with a parameter-matched control, a component ablation, and multiple seeds for the main comparison, with polyp-size groups fixed before the final results were seen.
 \end{enumerate}
-We make no claim of state-of-the-art accuracy. \todo{confirm the contribution list against the final results}
+We make no claim of state-of-the-art accuracy.

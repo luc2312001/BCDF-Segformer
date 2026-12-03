@@ -1,67 +1,181 @@
 \section{Results and Analysis}
 \label{sec:results}
-% Fill from: python -m experiments.aggregate --runs runs --metric fg_dice   (also fg_iou, boundary_f,
-% dice_small, dice_medium, dice_large). Report mean +- std over seeds where there are several, label
-% single-seed rows as single runs, and do not claim differences smaller than the observed variance.
+All numbers come from the \texttt{results.json} file of each run. Seeds $0$, $1$ and $2$ are used for E0,
+E1* and E5, and the values are mean $\pm$ sample standard deviation over the three seeds. Every other row is
+a single run with seed $0$ and is marked as such. The three unseen test sets are shown as separate
+columns and are never pooled, because ColonDB and CVC-300 overlap (Section~\ref{sec:data}).
+
+\paragraph{Decision rule.}
+Before the full model was trained, we fixed how a difference may be reported. A difference between two
+models on a test set is called a gain only if it is larger than two standard deviations of the control
+over its three seeds, and a gain is called general only if it holds on at least two of the three unseen
+sets. With three seeds the standard deviation itself is uncertain, so this rule is a guard against
+over-reading and not a significance test.
 
 \subsection{Main comparison}
 \begin{table}[t]
-\caption{Foreground Dice ($\times100$) per test set, mean $\pm$ std over seeds. \todo{fill; mark single-seed rows}}
+\caption{Foreground Dice ($\times100$) per test set, mean $\pm$ std over three seeds. The first two
+sets are seen and the last three are unseen. Parameters are in millions.}
 \label{tab:main}
 \centering
-\setlength{\tabcolsep}{3pt}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lcccccc}
 \toprule
-Method & Kvasir & ClinicDB & ColonDB & ETIS & CVC-300 & Params (M) \\
+Method & Kvasir & ClinicDB & ColonDB & ETIS & CVC-300 & Params \\
 \midrule
-SegFormer-B0 (E0) & -- & -- & -- & -- & -- & 3.72 \\
-Capacity control (E1*) & -- & -- & -- & -- & -- & 6.08 \\
-BCDF-SegFormer (E5) & -- & -- & -- & -- & -- & 6.14 \\
+SegFormer-B0 (E0) & 89.4$\pm$0.3 & 89.2$\pm$0.8 & 72.3$\pm$1.0 & 69.3$\pm$0.9 & 88.2$\pm$0.4 & 3.72 \\
+Capacity control (E1*) & 90.2$\pm$0.7 & 90.3$\pm$0.2 & 72.5$\pm$0.4 & 70.2$\pm$0.7 & 87.9$\pm$0.4 & 6.08 \\
+BCDF-SegFormer (E5) & 90.1$\pm$0.3 & 90.9$\pm$0.7 & 73.9$\pm$0.5 & 71.7$\pm$2.4 & 89.2$\pm$0.9 & 6.14 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+On the seen sets the three models are within one point of each other, and the differences are inside the
+seed variation, so there is no gain there. On the unseen sets the full model is ahead of the control by
+$1.4$ points on ColonDB, $1.5$ on ETIS and $1.3$ on CVC-300. Twice the control standard deviation is
+$0.8$, $1.4$ and $0.9$ on these sets, so each margin is larger and the rule is met on all three. The
+evidence is not equally strong on the three. On ColonDB the three E5 seeds ($73.3$, $74.0$, $74.4$) all lie
+above the three control seeds ($72.1$ to $72.8$). On CVC-300 one E5 seed ($88.3$) is level with the best
+control seed ($88.4$). On ETIS the E5 seeds are spread from $69.1$ to $73.7$, the lowest one is below every
+control seed, and the margin exceeds the threshold only narrowly. We therefore treat the gain on ColonDB
+as the clearest and the gain on ETIS as uncertain. Against the unmodified E0 the full model is ahead by
+$1.6$, $2.4$ and $1.0$ points on the three unseen sets, and the control accounts for little of this on
+Dice: it is $0.3$, $0.9$ and $-0.3$ points from E0.
+
 \subsection{Component ablation}
 \begin{table}[t]
-\caption{Ablation on the unseen test sets, foreground Dice ($\times100$). \todo{fill; one seed unless stated}}
+\caption{Foreground Dice ($\times100$) on the unseen sets for the ladder E1 to E5, the control E1*, and two
+single changes to the full model. Rows with three seeds show mean $\pm$ std, all other rows are one run.}
 \label{tab:ablation}
 \centering
-\setlength{\tabcolsep}{3pt}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lccccccc}
 \toprule
 Config & Inter. & Decoder & Fusion & Boundary & ColonDB & ETIS & CVC-300 \\
 \midrule
-E1 & concat & top-down & concat & -- & -- & -- & -- \\
-E2 & gated & top-down & concat & -- & -- & -- & -- \\
-E3 & gated & bidir. & concat & -- & -- & -- & -- \\
-E4 & gated & bidir. & ACSF & -- & -- & -- & -- \\
-E5 & gated & bidir. & ACSF & full & -- & -- & -- \\
+E1* (control) & -- & -- & -- & -- & 72.5$\pm$0.4 & 70.2$\pm$0.7 & 87.9$\pm$0.4 \\
+E1 & concat & top-down & concat & -- & 71.7 & 69.8 & 88.2 \\
+E2 & gated & top-down & concat & -- & 73.7 & 69.3 & 88.4 \\
+E3 & gated & bidir. & concat & -- & 73.4 & 71.2 & 87.5 \\
+E4 & gated & bidir. & ACSF & -- & 72.2 & 73.8 & 88.9 \\
+E5 (3 seeds) & gated & bidir. & ACSF & full & 73.9$\pm$0.5 & 71.7$\pm$2.4 & 89.2$\pm$0.9 \\
+A1 & gated & bidir. & ACSF & head only & 71.3 & 67.0 & 87.8 \\
+A3 & concat & bidir. & ACSF & full & 73.2 & 71.4 & 89.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Unseen data, difficult cases, and efficiency}
+The single-seed rows move by about two points on ColonDB and four on ETIS, which is as large as the effects
+we want to measure, because the control seeds alone span $0.7$ and $1.3$ points on the same sets. No step of
+the ladder shows a change that is consistent over the three sets. The gated interaction in E2 gives the
+highest ColonDB value of the ladder, and ACSF in E4 gives the highest ETIS value, but the ETIS value does
+not hold for the full model, whose three seeds average $71.7$. Replacing the gate by concatenation in A3
+gives $73.2$, $71.4$ and $89.4$, which is as good as E5, so the gate is not shown to be necessary. The
+boundary head without modulation in A1 is lower than E5 on ETIS by $4.7$ points, but this is one run
+against a model whose seeds span $4.6$ points on that set, so we do not read it as an effect.
+
+\subsection{Polyp size, boundaries, and efficiency}
 \begin{table}[t]
-\caption{Dice ($\times100$) by polyp size group and boundary F-score ($\times100$) on the unseen sets, and
-efficiency. \todo{fill; the three unseen sets are listed separately and not pooled}}
+\caption{Dice ($\times100$) by ground-truth polyp size group on the unseen sets. Groups are terciles of mask
+area within each test set, and S, M, L mean small, medium and large. Mean $\pm$ std over three seeds.}
 \label{tab:size}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{l|ccc|ccc|ccc}
+\toprule
+& \multicolumn{3}{c|}{ColonDB} & \multicolumn{3}{c|}{ETIS} & \multicolumn{3}{c}{CVC-300} \\
+Method & S & M & L & S & M & L & S & M & L \\
+\midrule
+E0 & 60.6$\pm$3.1 & 85.6$\pm$0.6 & 70.7$\pm$1.6 & 47.3$\pm$2.1 & 76.5$\pm$1.4 & 84.5$\pm$0.8 & 81.5$\pm$1.3 & 93.9$\pm$0.2 & 89.3$\pm$0.8 \\
+E1* & 61.4$\pm$1.4 & 85.6$\pm$1.2 & 70.7$\pm$2.5 & 50.5$\pm$1.1 & 75.4$\pm$0.8 & 85.1$\pm$1.6 & 82.2$\pm$1.3 & 93.7$\pm$0.0 & 87.8$\pm$1.2 \\
+E5 & 63.7$\pm$0.8 & 86.7$\pm$1.5 & 71.4$\pm$2.0 & 51.7$\pm$5.7 & 78.2$\pm$1.0 & 85.5$\pm$0.5 & 84.5$\pm$0.6 & 93.8$\pm$0.4 & 89.4$\pm$1.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Boundary F-score ($\times100$, $2$ pixel tolerance) on the unseen sets, parameters in millions,
+and latency on the Tesla T4 for batch size $1$ and $352\times352$ input, as the median over the three
+seeds. Boundary F-score is mean $\pm$ std over three seeds.}
+\label{tab:boundary}
 \centering
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccccc}
 \toprule
-Method & Small & Medium & Large & BF (2px) & Latency (ms) \\
+Method & ColonDB & ETIS & CVC-300 & Params & Latency (ms) \\
 \midrule
-SegFormer-B0 (E0) & -- & -- & -- & -- & -- \\
-Capacity control (E1*) & -- & -- & -- & -- & -- \\
-BCDF-SegFormer (E5) & -- & -- & -- & -- & -- \\
+SegFormer-B0 (E0) & 46.5$\pm$1.3 & 47.2$\pm$0.3 & 63.2$\pm$1.1 & 3.72 & 9.7 \\
+Capacity control (E1*) & 48.9$\pm$0.4 & 51.7$\pm$1.0 & 64.9$\pm$1.0 & 6.08 & 15.7 \\
+BCDF-SegFormer (E5) & 50.6$\pm$0.3 & 53.2$\pm$1.5 & 67.3$\pm$0.8 & 6.14 & 18.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{FLOPs, GPU model and input size for the efficiency numbers}
+\paragraph{Small polyps.}
+The full model has a higher Dice than the control on the small group of all three unseen sets, by $2.4$
+points on ColonDB, $1.2$ on ETIS and $2.3$ on CVC-300. None of these exceeds twice the control standard
+deviation, which is $2.9$, $2.3$ and $2.7$ on the three sets, and on ETIS the three E5 seeds range from $45.3$ to $56.1$.
+The part of the hypothesis that the gain is largest on small polyps is therefore not established. The
+direction is the expected one, and a study with more seeds or more small polyps could decide it.
+On the medium and large groups the full model and the control are within one to two points, with no
+consistent sign.
 
-\subsection{Analysis}
-\todo{interpretation backed by the ablation; representative successes and failures as a figure; what the results do not establish}
+\paragraph{Large polyps on ColonDB.}
+For all three models the Dice of the large group of ColonDB, about $71$, is much lower than that of the
+medium group, about $86$, while the order is the opposite on ETIS. We did not find the cause. In the
+example in Figure~\ref{fig:qual}, a curved polyp is found only in part by all three models. We have not
+inspected the large-group images systematically, so this is one image and not an explanation.
 
-\subsection{Unsuccessful experiments}
-\todo{honest account of runs that did not help, including single-seed rows and negative findings}
+\paragraph{Boundaries.}
+The full model has a higher boundary F-score than the control by $1.7$ points on ColonDB and $2.4$ on
+CVC-300, which exceeds twice the control standard deviation on both. On ETIS the margin is $1.4$ against
+a threshold of $2.1$, so it is not counted. Most of the gain over E0 comes from the added capacity:
+the control already reaches $48.9$, $51.7$ and $64.9$ against $46.5$, $47.2$ and $63.2$ for E0. The
+boundary pathway adds a smaller step on top of that.
+
+\paragraph{Efficiency.}
+The control has $6.08$M parameters and the full model $6.14$M, against $3.72$M for E0. The median latency
+on the T4 is $9.7$ ms for E0, $15.7$ ms for the control and $18.4$ ms for the full model. The latency of
+the same model varied by up to $35\%$ between runs on the shared Colab machine, for example from $17.0$ to
+$22.9$ ms for E5, so the difference between the control and the full model is within the noise of the
+measurement, whereas the full model is about twice as slow as E0. \todo{FLOPs, and HD95 and pixel accuracy from the re-evaluation of the checkpoints}
+
+\subsection{Qualitative examples}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/qualitative.png}
+\caption{Predictions of E0, the control E1* and E5 (seed $0$ of each) on ETIS and ColonDB, with the Dice of
+each image. For each set the images are chosen by a fixed rule and not by hand: the image where E5 beats
+E1* by the largest Dice margin, the one where it falls behind by the largest margin, and one random image.}
+\label{fig:qual}
+\end{figure}
+
+The figure shows gains and failures of the full model. On ETIS it finds a small polyp that E0 and the
+control miss, and on ColonDB it segments a large polyp that the control misses almost entirely. It also
+fails: on ETIS it marks a large region away from a small polyp that the control finds, and on ColonDB it
+misses a small polyp that the control finds, with a Dice of $0$. These are single images from one seed
+of each model, so they illustrate the kinds of errors and do not measure how often they occur.
+
+\subsection{Analysis and unsuccessful experiments}
+The evidence supports a small, consistent advantage of the full model over a model with the same number of
+parameters on the unseen sets, of about $1.3$ to $1.5$ Dice points, and a clearer advantage on boundary
+F-score on two of the three sets. It does not show that the advantage comes from any particular component,
+and it does not show a larger gain on small polyps. Several things did not work as expected.
+\begin{itemize}
+\item The detail branch with concatenation or gating, E1 and E2, did not raise Dice on ETIS or CVC-300
+beyond the variation of the control. E2 is higher on ColonDB, $73.7$ against $72.5\pm0.4$, but it is one
+run and the other two sets do not follow. Their boundary F-scores are higher than that of E0, but the control with no extra branch is also
+higher, so the gain comes from capacity.
+\item ACSF in E4 gave the best ETIS Dice of all single runs, $73.8$. This did not hold for E5, whose three
+seeds give $71.7\pm2.4$ on the same set. The single seed overstated the effect, which is the reason the
+main comparison uses three seeds.
+\item Removing the gate in A3 did not lower the results, so the gated interaction is not needed in this
+setting. The head-only boundary variant A1 was lower on ETIS, but a single run cannot separate it from
+seed variation.
+\item Of the five single-change runs that the design lists, only A1 and A3 were run, because the
+compute was limited, so there is no evidence on the stop-gradient, on the top-down decoder alone, or on
+concatenation instead of ACSF.
+\end{itemize}
