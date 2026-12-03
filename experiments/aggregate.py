@@ -11,10 +11,10 @@ from collections import defaultdict
 from pathlib import Path
 
 
-def fmt(vals):
+def fmt(vals, scale=100):
     if len(vals) == 1:
-        return f"{vals[0] * 100:.2f} (n=1)"
-    return f"{statistics.mean(vals) * 100:.2f} +- {statistics.stdev(vals) * 100:.2f} (n={len(vals)})"
+        return f"{vals[0] * scale:.2f} (n=1)"
+    return f"{statistics.mean(vals) * scale:.2f} +- {statistics.stdev(vals) * scale:.2f} (n={len(vals)})"
 
 
 def value(result: dict, metric: str):
@@ -26,7 +26,7 @@ def value(result: dict, metric: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
-    ap.add_argument("--metric", default="miou", choices=["fg_dice", "fg_iou", "miou", "mdice", "boundary_f", "dice_small", "dice_medium", "dice_large"])
+    ap.add_argument("--metric", default="miou", choices=["fg_dice", "fg_iou", "miou", "mdice", "boundary_f", "dice_small", "dice_medium", "dice_large", "pixel_acc", "hd95"])
     a = ap.parse_args()
     groups = defaultdict(list)
     for p in sorted(Path(a.runs).glob("*/results.json")):
@@ -37,14 +37,15 @@ def main():
         print("no results found")
         return
     splits = sorted({k for rs in groups.values() for r in rs for k in r if k != "efficiency"})
-    print(f"metric: {a.metric} (x100)\n")
+    scale = 1 if a.metric == "hd95" else 100
+    print(f"metric: {a.metric} ({'pixels, lower is better' if scale == 1 else 'x100'})\n")
     print("| config | " + " | ".join(splits) + " | params (M) | latency (ms) |")
     print("|---|" + "---|" * (len(splits) + 2))
     for name, rs in groups.items():
         cells = []
         for s in splits:
             vals = [v for r in rs if s in r for v in [value(r[s], a.metric)] if v is not None]
-            cells.append(fmt(vals) if vals else "-")
+            cells.append(fmt(vals, scale) if vals else "-")
         eff = rs[0]["efficiency"]
         print(f"| {name} | " + " | ".join(cells) + f" | {eff['params_M']} | {eff['latency_ms']} |")
 

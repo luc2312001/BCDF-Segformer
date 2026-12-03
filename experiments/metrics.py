@@ -25,6 +25,7 @@ class ConfusionMatrix:
         return {
             "miou": iou[present].mean().item(),
             "mdice": dice[present].mean().item(),
+            "pixel_acc": (tp.sum() / self.mat.sum().clamp_min(1)).item(),
             "iou_per_class": [round(v, 4) if p else None for v, p in zip(iou.tolist(), present.tolist())],
         }
 
@@ -54,3 +55,20 @@ def boundary_f(pred: np.ndarray, gt: np.ndarray, tol: int = 2, ignore: int = 255
     precision = (distance_transform_edt(~ge)[pe] <= tol).mean()
     recall = (distance_transform_edt(~pe)[ge] <= tol).mean()
     return 0.0 if precision + recall == 0 else float(2 * precision * recall / (precision + recall))
+
+
+def hd95(pred_fg: np.ndarray, gt_fg: np.ndarray) -> float:
+    """95th percentile Hausdorff distance in pixels between the boundaries of two binary masks.
+
+    Distances from both boundaries to the other are pooled before the percentile (the usual convention).
+    If exactly one mask is empty the distance is undefined and we use the image diagonal, the worst
+    possible value; if both are empty it is 0.
+    """
+    p, g = pred_fg.astype(np.uint8), gt_fg.astype(np.uint8)
+    pe, ge = label_edges(p), label_edges(g)
+    if not pe.any() and not ge.any():
+        return 0.0
+    if not pe.any() or not ge.any():
+        return float(np.hypot(*p.shape))
+    d = np.concatenate([distance_transform_edt(~ge)[pe], distance_transform_edt(~pe)[ge]])
+    return float(np.percentile(d, 95))
