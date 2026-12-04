@@ -40,6 +40,11 @@ branch. Its fusion module weights the two branches at each pixel with a softmax 
 resulting multi-scale maps densely. Three predictions are combined with learned weights, and the loss
 is a weighted IoU plus weighted binary cross-entropy. It uses the same training and test protocol as
 this work and reports a single run per dataset.
+Several works build on the SegFormer encoder for polyps. ColonFormer~\cite{duc2022colonformer} uses a
+Mix Transformer backbone with a UPerNet-style decoder and a refinement module based on reverse attention,
+and is evaluated on Kvasir-SEG, CVC-ClinicDB, CVC-ColonDB, ETIS and CVC-300.
+LAPFormer~\cite{nguyen2022lapformer} pairs a Mix Transformer encoder with a light CNN decoder built from
+progressive fusion and refinement modules.
 A different line distills foundation models into small networks and evaluates on unseen
 datasets: Polyp-DiFoM~\cite{agnihotri2025difom} and LiteBounD~\cite{agnihotri2026litebound}, the
 latter with boundary-guided distillation. We do not use foundation models.
@@ -48,9 +53,11 @@ latter with boundary-guided distillation. We do not use foundation models.
 Dual-branch designs that combine a CNN and a Transformer exist for polyp segmentation, and
 Fu-TransHNet already weights its branches per pixel, so we do not present a new component. In the full
 texts that we read, FCBFormer and Fu-TransHNet have no boundary prediction that modulates the semantic
-features, and neither reports a parameter-matched control, several seeds or results by polyp size. What
-we add is a controlled study on a pretrained SegFormer-B0: a parameter-matched control, a
+features, and neither reports a parameter-matched control, several seeds or results by polyp size. ColonFormer does
+add a refinement module on a Mix Transformer backbone, and it compares decoders and refinement modules by
+ablation, but we saw no parameter-matched control in it. We read ColonFormer in full and only part of
+LAPFormer. What we add is a controlled study on a pretrained SegFormer-B0: a parameter-matched control, a
 component-by-component ablation, several seeds for the main comparison, and evaluation by polyp size on
 datasets not used for training or model selection. We do not claim higher accuracy than these larger
 models. Our literature search was limited, and we cannot rule out closely related work that we did not
-find. \todo{FCBFormer was read from an HTML copy whose last part was only summarised, so recheck its conclusion; add SegFormer-based polyp work if found}
+find.
