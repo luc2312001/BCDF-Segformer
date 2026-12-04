@@ -14,12 +14,12 @@
 
 \begin{document}
 
-\title{Boundary-Guided Bidirectional Cross-Scale Fusion for Dual-Branch SegFormer in Polyp Segmentation} % TODO final title
-\titlerunning{BCDF-SegFormer for Polyp Segmentation}
+\title{Boundary-Guided Bidirectional Cross-Scale Fusion for Dual-Branch SegFormer in Polyp Segmentation}\titlerunning{BCDF-SegFormer for Polyp Segmentation}
 
 \author{Chi Luc Ngo \and Ho Nam Huynh \and Trung Quan Bui}
 \authorrunning{C. L. Ngo et al.}
 \institute{Ho Chi Minh City University of Technology (HCMUT), VNU-HCM, Ho Chi Minh City, Vietnam\\
+Student IDs: 2312001 (C. L. Ngo), 2312159 (H. N. Huynh), 2312817 (T. Q. Bui)\\
 \email{luc.ngosb1810@hcmut.edu.vn, nam.huynhho2202@hcmut.edu.vn,\\ quan.buitrung23128@hcmut.edu.vn}}
 
 \maketitle
@@ -35,7 +35,8 @@ which are never used for training or model selection, and compare with a control
 parameters. With three seeds, the full model reaches a foreground Dice of $73.9\pm0.5$, $71.7\pm2.4$ and
 $89.2\pm0.9$ on the three sets, against $72.5\pm0.4$, $70.2\pm0.7$ and $87.9\pm0.4$ for the control, and a higher
 boundary F-score on two of them. The margin is clear on ColonDB and uncertain on ETIS. We do not establish a
-larger gain on small polyps or a contribution of a single component.
+larger gain on small polyps or a contribution of a single component. The full model needs 7.1 GFLOPs, close
+to the 6.8 of SegFormer-B0 and far below the 43.4 of the control.
 \keywords{Polyp segmentation \and SegFormer \and Boundary-aware learning \and Cross-scale fusion.}
 \end{abstract}
 
@@ -47,13 +48,19 @@ larger gain on small polyps or a contribution of a single component.
 \input{sections/06_limitations}
 \input{sections/07_conclusion}
 
-\section*{Acknowledgements and AI disclosure}
+\begin{credits}
+\subsubsection*{Acknowledgements.}
 We thank the creators and maintainers of the datasets used in this work: Kvasir-SEG, CVC-ClinicDB,
 CVC-ColonDB, ETIS-Larib and EndoScene, whose test set is CVC-300. We also thank the authors of PraNet for
 sharing the data package that we used. The datasets were used only for this academic course project, and
 credit for them belongs to their original authors.
 
+\subsubsection*{Use of AI assistance.}
 Parts of the model code, the experiment code and this report were drafted with the help of an AI assistant, Claude from Anthropic. The authors checked the technical content and are responsible for all claims, results and references.
+
+\subsubsection*{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
 
 \bibliographystyle{splncs04}
 \bibliography{references}
