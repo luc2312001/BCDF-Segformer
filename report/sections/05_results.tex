@@ -97,19 +97,22 @@ E5 & 63.7$\pm$0.8 & 86.7$\pm$1.5 & 71.4$\pm$2.0 & 51.7$\pm$5.7 & 78.2$\pm$1.0 & 
 \end{table}
 
 \begin{table}[t]
-\caption{Boundary F-score ($\times100$, $2$ pixel tolerance) on the unseen sets, parameters in millions,
-and latency on the Tesla T4 for batch size $1$ and $352\times352$ input, as the median over the three
-seeds. Boundary F-score is mean $\pm$ std over three seeds.}
+\caption{Boundary F-score ($\times100$, $2$ pixel tolerance, higher is better) and HD95 (pixels, lower is
+better) on the unseen sets, mean $\pm$ std over three seeds. Parameters are in millions and latency is the
+median over the three seeds on the Tesla T4 for batch size $1$ and $352\times352$ input. GFLOPs are
+counted for one image with the PyTorch FLOP counter, a multiply-add counting as two operations.}
 \label{tab:boundary}
 \centering
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccccc}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{l|ccc|ccc|ccc}
 \toprule
-Method & ColonDB & ETIS & CVC-300 & Params & Latency (ms) \\
+& \multicolumn{3}{c|}{Boundary F-score} & \multicolumn{3}{c|}{HD95} & & & \\
+Method & ColonDB & ETIS & CVC-300 & ColonDB & ETIS & CVC-300 & Params & GFLOPs & ms \\
 \midrule
-SegFormer-B0 (E0) & 46.5$\pm$1.3 & 47.2$\pm$0.3 & 63.2$\pm$1.1 & 3.72 & 9.7 \\
-Capacity control (E1*) & 48.9$\pm$0.4 & 51.7$\pm$1.0 & 64.9$\pm$1.0 & 6.08 & 15.7 \\
-BCDF-SegFormer (E5) & 50.6$\pm$0.3 & 53.2$\pm$1.5 & 67.3$\pm$0.8 & 6.14 & 18.4 \\
+E0 & 46.5$\pm$1.3 & 47.2$\pm$0.3 & 63.2$\pm$1.1 & 63.6$\pm$1.6 & 71.2$\pm$6.6 & 13.1$\pm$2.0 & 3.72 & 6.8 & 9.7 \\
+E1* & 48.9$\pm$0.4 & 51.7$\pm$1.0 & 64.9$\pm$1.0 & 68.2$\pm$6.6 & 66.5$\pm$6.5 & 14.5$\pm$2.7 & 6.08 & 43.4 & 15.7 \\
+E5 & 50.6$\pm$0.3 & 53.2$\pm$1.5 & 67.3$\pm$0.8 & 66.6$\pm$7.3 & 65.4$\pm$3.8 & 10.8$\pm$1.0 & 6.14 & 7.1 & 18.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -136,12 +139,26 @@ a threshold of $2.1$, so it is not counted. Most of the gain over E0 comes from 
 the control already reaches $48.9$, $51.7$ and $64.9$ against $46.5$, $47.2$ and $63.2$ for E0. The
 boundary pathway adds a smaller step on top of that.
 
+\paragraph{HD95 and pixel accuracy.}
+The HD95 does not show a gain of the full model on the unseen sets. On ColonDB the full model has
+$66.6\pm7.3$ against $68.2\pm6.6$ for the control, and on ETIS $65.4\pm3.8$ against $66.5\pm6.5$, which are
+differences far inside the seed variation. On CVC-300 it is lower, $10.8\pm1.0$ against $14.5\pm2.7$, but
+the difference of $3.7$ is below twice the control standard deviation, $5.4$. The values on ColonDB
+and ETIS are large for every model, because a few images with a missed polyp or a distant false region
+dominate the mean of this measure. The pixel accuracy is between $96.2$ and $99.3$ on the unseen sets and
+differs between the three models by at most $0.4$ points, with no consistent order, because the background
+makes up most pixels.
+
 \paragraph{Efficiency.}
 The control has $6.08$M parameters and the full model $6.14$M, against $3.72$M for E0. The median latency
 on the T4 is $9.7$ ms for E0, $15.7$ ms for the control and $18.4$ ms for the full model. The latency of
 the same model varied by up to $35\%$ between runs on the shared Colab machine, for example from $17.0$ to
 $22.9$ ms for E5, so the difference between the control and the full model is within the noise of the
-measurement, whereas the full model is about twice as slow as E0. \todo{FLOPs, and HD95 and pixel accuracy from the re-evaluation of the checkpoints}
+measurement, whereas the full model is about twice as slow as E0. The control matches the parameters of
+the full model but not its computation: it needs $43.4$ GFLOPs for one image, about six times the $7.1$
+GFLOPs of the full model and $6.8$ of E0, because its extra blocks run at a high resolution. On
+computation the control is therefore the larger model, which makes it a demanding comparison for the full
+model, and the full model is the lighter of the two in FLOPs but not in latency.
 
 \subsection{Qualitative examples}
 \begin{figure}[t]
@@ -172,6 +189,10 @@ higher, so the gain comes from capacity.
 \item ACSF in E4 gave the best ETIS Dice of all single runs, $73.8$. This did not hold for E5, whose three
 seeds give $71.7\pm2.4$ on the same set. The single seed overstated the effect, which is the reason the
 main comparison uses three seeds.
+\item The HD95 gave no support for a gain on ColonDB or ETIS, even where the boundary F-score was higher.
+The two measures look at different things, the F-score at the share of boundary pixels that match
+within two pixels and the HD95 at the worst few percent of the distances, which images with a missed or
+distant region dominate.
 \item Removing the gate in A3 did not lower the results, so the gated interaction is not needed in this
 setting. The head-only boundary variant A1 was lower on ETIS, but a single run cannot separate it from
 seed variation.

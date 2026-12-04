@@ -95,7 +95,13 @@ set, which is the usual convention in polyp segmentation. Both are overlap measu
 under-weight thin border errors and are dominated by large polyps. As a border measure we report the
 boundary F-score, the harmonic mean of boundary precision and recall, where a predicted edge pixel
 counts as correct if it lies within $2$ pixels of a ground-truth edge pixel at the evaluation
-resolution. It ignores errors in the interior of the mask. The mIoU averaged over the background and
+resolution. It ignores errors in the interior of the mask. We also report the Hausdorff distance at the
+$95$th percentile, HD95, in pixels at $352\times352$. For each image it pools the distances from the
+predicted boundary to the ground-truth boundary and the other way round and takes the $95$th percentile,
+and the mean over images is reported, where lower is better. If the prediction is empty while the
+ground truth is not, the distance is undefined and we use the image diagonal, about $498$ pixels. Pixel
+accuracy is the share of correctly labelled pixels over a whole test set; it is dominated by the
+background and is reported only for completeness. The mIoU averaged over the background and
 polyp classes is also stored but is not used for comparison with the literature.
 
 \paragraph{Polyp-size groups.}
