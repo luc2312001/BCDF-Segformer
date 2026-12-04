@@ -78,6 +78,10 @@ library~\cite{iakubovskii2019smp}, which also supplies the SegFormer decoder and
 The comparison contains:
 \begin{itemize}
 \item \textbf{E0, SegFormer-B0:} the unmodified base model, $3.72$M parameters with two output classes.
+\item \textbf{U-Net ResNet-34, an existing method:} the U-Net of~\cite{ronneberger2015unet} with an
+ImageNet-pretrained ResNet-34 encoder from the same library, $24.44$M parameters and $29.6$ GFLOPs, trained
+with the same data, recipe and three seeds. Its cost is much larger than that of the other models and its
+hyperparameters were not tuned for it.
 \item \textbf{E1*, capacity control:} SegFormer-B0 with four extra residual $3\times3$ Conv-BN-ReLU blocks
 on the decoder output, giving $6.08$M parameters. It matches the parameter count of the full model, not its
 FLOPs or latency, which are reported separately. Any gain of the full model is judged against this
@@ -109,6 +113,7 @@ use three seeds. Every other run uses one seed and is read as indicative only.
 Comparison & Question & Runs \\
 \midrule
 E5 against E1* & Does the full model beat a model with the same number of parameters? & 3 seeds each \\
+U-Net against E0 and E5 & How does a standard, larger CNN model do under the same protocol? & 3 seeds each \\
 E5 against E0 & How much does the full model add to the unmodified SegFormer-B0? & 3 seeds each \\
 E1 to E4, E5 & Which step of the ladder adds anything? & 1 seed for E1 to E4 \\
 A1 to A5 against E5 & Does removing one part of the full model hurt? & 1 seed each \\

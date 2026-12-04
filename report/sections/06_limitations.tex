@@ -9,6 +9,9 @@ $1.5$ thousand images. Conclusions are drawn for this setting and remain to be t
 differences between them are indicative only.
 \item \textbf{Control.} The capacity control matches the parameter count of the full model but not its
 FLOPs or latency; a different control could give a different margin.
+\item \textbf{Existing-method baseline.} Only one existing method, a U-Net with a ResNet-34 encoder, was
+trained, with hyperparameters set for SegFormer, and it is much larger. Recent polyp-specific models
+were not retrained, so no claim is made against them.
 \item \textbf{Data.} Five public polyp datasets from a few centres are used. CVC-ColonDB and CVC-300
 overlap (Section~\ref{sec:data}), so they are not independent evidence. The seen test sets share
 sources, and for CVC-ClinicDB video frames, with the training pool, so they measure within-source

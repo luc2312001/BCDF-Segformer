@@ -24,6 +24,7 @@ sets are seen and the last three are unseen. Parameters are in millions.}
 \toprule
 Method & Kvasir & ClinicDB & ColonDB & ETIS & CVC-300 & Params \\
 \midrule
+U-Net ResNet-34 & 90.6$\pm$0.8 & 90.6$\pm$0.5 & 67.7$\pm$0.7 & 58.8$\pm$2.8 & 88.2$\pm$0.4 & 24.44 \\
 SegFormer-B0 (E0) & 89.4$\pm$0.3 & 89.2$\pm$0.8 & 72.3$\pm$1.0 & 69.3$\pm$0.9 & 88.2$\pm$0.4 & 3.72 \\
 Capacity control (E1*) & 90.2$\pm$0.7 & 90.3$\pm$0.2 & 72.5$\pm$0.4 & 70.2$\pm$0.7 & 87.9$\pm$0.4 & 6.08 \\
 BCDF-SegFormer (E5) & 90.1$\pm$0.3 & 90.9$\pm$0.7 & 73.9$\pm$0.5 & 71.7$\pm$2.4 & 89.2$\pm$0.9 & 6.14 \\
@@ -42,6 +43,18 @@ control seed, and the margin exceeds the threshold only narrowly. We therefore t
 as the clearest and the gain on ETIS as uncertain. Against the unmodified E0 the full model is ahead by
 $1.6$, $2.4$ and $1.0$ points on the three unseen sets, and the control accounts for little of this on
 Dice: it is $0.3$, $0.9$ and $-0.3$ points from E0.
+
+\paragraph{Existing method.}
+The U-Net with an ImageNet ResNet-34 encoder, trained with the same recipe, data and three seeds, is on
+par with the others on the seen sets ($90.6$ on both) but clearly lower on two unseen sets: $67.7\pm0.7$ on
+ColonDB and $58.8\pm2.8$ on ETIS, which is $4.5$ and $10.6$ points below E0 and $6.2$ and $13.0$ below the full
+model. On CVC-300 it equals E0 ($88.2$) and is $1.0$ below the full model, within the seed variation. Its
+boundary F-score on CVC-300, $68.0$, is the highest of the four models, but its HD95 is far worse on all
+unseen sets (Table~\ref{tab:boundary}). The comparison is not balanced in cost: the U-Net has $24.4$M
+parameters and $29.6$ GFLOPs, against $6.1$M and $7.1$ for the full model, and the learning rates and epochs
+were set for SegFormer and not tuned for the U-Net. It therefore shows how a standard, larger CNN model
+behaves under this protocol and does not show that the U-Net cannot be improved. It also supports the use of
+the unseen sets: the seen sets cannot tell the models apart, while ColonDB and ETIS do.
 
 \subsection{Component ablation}
 \begin{table}[t]
@@ -98,6 +111,7 @@ area within each test set, and S, M, L mean small, medium and large. Mean $\pm$ 
 & \multicolumn{3}{c|}{ColonDB} & \multicolumn{3}{c|}{ETIS} & \multicolumn{3}{c}{CVC-300} \\
 Method & S & M & L & S & M & L & S & M & L \\
 \midrule
+U-Net & 60.3$\pm$1.8 & 78.7$\pm$0.3 & 64.2$\pm$2.9 & 40.9$\pm$1.3 & 67.5$\pm$3.9 & 68.1$\pm$5.8 & 81.2$\pm$2.5 & 93.5$\pm$0.3 & 90.0$\pm$2.0 \\
 E0 & 60.6$\pm$3.1 & 85.6$\pm$0.6 & 70.7$\pm$1.6 & 47.3$\pm$2.1 & 76.5$\pm$1.4 & 84.5$\pm$0.8 & 81.5$\pm$1.3 & 93.9$\pm$0.2 & 89.3$\pm$0.8 \\
 E1* & 61.4$\pm$1.4 & 85.6$\pm$1.2 & 70.7$\pm$2.5 & 50.5$\pm$1.1 & 75.4$\pm$0.8 & 85.1$\pm$1.6 & 82.2$\pm$1.3 & 93.7$\pm$0.0 & 87.8$\pm$1.2 \\
 E5 & 63.7$\pm$0.8 & 86.7$\pm$1.5 & 71.4$\pm$2.0 & 51.7$\pm$5.7 & 78.2$\pm$1.0 & 85.5$\pm$0.5 & 84.5$\pm$0.6 & 93.8$\pm$0.4 & 89.4$\pm$1.8 \\
@@ -119,6 +133,7 @@ counted for one image with the PyTorch FLOP counter, a multiply-add counting as 
 & \multicolumn{3}{c|}{Boundary F-score} & \multicolumn{3}{c|}{HD95} & & & \\
 Method & ColonDB & ETIS & CVC-300 & ColonDB & ETIS & CVC-300 & Params & GFLOPs & ms \\
 \midrule
+U-Net & 47.9$\pm$0.6 & 47.1$\pm$1.1 & 68.0$\pm$0.2 & 105.9$\pm$4.1 & 156.4$\pm$26.2 & 19.2$\pm$4.7 & 24.44 & 29.6 & 12.4 \\
 E0 & 46.5$\pm$1.3 & 47.2$\pm$0.3 & 63.2$\pm$1.1 & 63.6$\pm$1.6 & 71.2$\pm$6.6 & 13.1$\pm$2.0 & 3.72 & 6.8 & 9.7 \\
 E1* & 48.9$\pm$0.4 & 51.7$\pm$1.0 & 64.9$\pm$1.0 & 68.2$\pm$6.6 & 66.4$\pm$6.5 & 14.5$\pm$2.7 & 6.08 & 43.4 & 15.7 \\
 E5 & 50.6$\pm$0.3 & 53.2$\pm$1.5 & 67.3$\pm$0.8 & 66.6$\pm$7.3 & 65.4$\pm$3.8 & 10.8$\pm$1.0 & 6.14 & 7.1 & 18.4 \\

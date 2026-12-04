@@ -33,8 +33,8 @@ We train on Kvasir-SEG and CVC-ClinicDB with the PraNet protocol and test on CVC
 which are never used for training or model selection, and compare with a control that has the same number of
 parameters. With three seeds, the full model reaches a foreground Dice of $73.9\pm0.5$, $71.7\pm2.4$ and
 $89.2\pm0.9$ on the three sets, against $72.5\pm0.4$, $70.2\pm0.7$ and $87.9\pm0.4$ for the control, and a higher
-boundary F-score on two of them. The margin is clear on ColonDB and uncertain on ETIS. We do not establish a
-larger gain on small polyps or a contribution of a single component. The full model needs 7.1 GFLOPs, close
+boundary F-score on two of them. The margin is clear on ColonDB and uncertain on ETIS. A U-Net with a ResNet-34 encoder, trained the same way, reaches only $67.7$ and
+$58.8$ on ColonDB and ETIS. We do not establish a larger gain on small polyps or a contribution of a single component. The full model needs 7.1 GFLOPs, close
 to the 6.8 of SegFormer-B0 and far below the 43.4 of the control.
 \keywords{Polyp segmentation \and SegFormer \and Boundary-aware learning \and Cross-scale fusion.}
 \end{abstract}
