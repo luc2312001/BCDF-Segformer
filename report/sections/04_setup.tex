@@ -32,6 +32,25 @@ CVC-300 & unseen test & 60 & $574\times500$ & 3.4\% \\
 \end{tabular}
 \end{table}
 
+\paragraph{Dataset descriptions.}
+The following facts come from the original publications; where they differ from the copy we use, we say so.
+Kvasir-SEG~\cite{jha2020kvasirseg} has $1000$ polyp images with masks, collected and verified by
+gastroenterologists at Vestre Viken Health Trust in Norway. An engineer and a medical doctor outlined the
+polyp margins in the Labelbox tool, and an experienced gastroenterologist reviewed the annotations.
+CVC-ClinicDB~\cite{bernal2015clinicdb} was built with Hospital Clinic of Barcelona from $23$ white-light
+colonoscopy video studies. Sequences with a polyp gave $31$ sequences of $31$ polyps, and $612$ frames were
+kept; experts drew a mask over the polyp region of each frame. The paper states a frame size of
+$576\times768$, whereas the copy we use is $384\times288$. CVC-ColonDB~\cite{bernal2012colondb} was sampled
+from videos of polyp cases, with $20$ frames per sequence chosen to show different viewpoints. The original
+paper reports $300$ images of $500\times574$ pixels, whereas the PraNet package has $380$; we did not resolve
+this difference and report the images we received. EndoScene~\cite{vazquez2017endoscene}, whose test split is
+used as CVC-300, combines $300$ ColonDB and $612$ ClinicDB images, $912$ in all, from $44$ sequences of $36$
+patients, with new pixel-wise annotations; this common origin is consistent with the overlap between ColonDB
+and CVC-300 reported below. ETIS-Larib~\cite{silva2014etis} is described by its source paper in the context of
+polyp detection; we could not verify its collection and annotation details from an open source, so
+we report only the counts and sizes we inspected. Access conditions of the datasets were not verified and the
+datasets are used only for this course project.
+
 \paragraph{Inspection and leakage.}
 Every image has a mask, masks contain only the values $0$ and $255$, and no mask is empty. The unseen
 sets contain smaller polyps than the training pool, with a mean area of $3$ to $7\%$ against $13\%$, so

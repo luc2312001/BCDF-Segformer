@@ -30,7 +30,7 @@ decision rule that was fixed before E5 was trained, and what the results do not 
 | `experiments/` | data tools, training, evaluation, experiment matrix, aggregation, FLOPs, figure; configs in `experiments/configs/` |
 | `notebooks/colab_run.ipynb` | step-by-step runner for Google Colab |
 | `report/` | LNCS report, one file per section in `report/sections/` |
-| `runs/` | checkpoints (`best.pt`), configs, logs and `results.json` of the 15 runs, not committed to git |
+| `runs/` | checkpoints (`best.pt`), configs, logs and `results.json` of the 18 runs (21 once the U-Net runs are added), not committed to git |
 
 Everything else is the `segmentation_models_pytorch` library (MIT licence, reused, see below). More detail:
 `PROJECT_MAP.md` and `experiments/README.md`.
@@ -48,7 +48,7 @@ Everything else is the `segmentation_models_pytorch` library (MIT licence, reuse
    ```
    `make_splits` writes the seeded 90/10 train and validation split (1305 / 145 images) of the 1450 training images.
    Use the same `data/polyp/splits` for every run.
-3. Train and evaluate the whole matrix (15 runs, about 40 minutes each on a T4; finished runs are skipped):
+3. Train and evaluate the whole matrix (18 runs, 21 with U-Net, about 40 minutes each on a T4; finished runs are skipped):
    ```
    python -m experiments.run_matrix --data experiments/configs/data_polyp.yaml --run
    ```
@@ -67,7 +67,7 @@ a Tesla T4 on Google Colab.
 
 ## Checkpoints
 
-The `best.pt` files of the 15 runs (about 340 MB) are supplied with the submission package in
+The `best.pt` files of the 18 runs (about 410 MB; more with the U-Net runs) are supplied with the submission package in
 `checkpoints/<config>_s<seed>/best.pt`, next to the `config.yaml` and `results.json` of each run. They are not
 in git because of their size. To use one, copy it to `runs/<config>_s<seed>/best.pt` and run
 `python -m experiments.evaluate --run runs/<config>_s<seed>`.
