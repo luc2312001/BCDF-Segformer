@@ -1,3 +1,97 @@
+# BCDF-SegFormer for polyp segmentation (CO3133 project)
+
+Course project for CO3133 Deep Learning and Applications (HK252), Ho Chi Minh City University of
+Technology (HCMUT). Report: `report/` (Springer LNCS, build with `latexmk -pdf main.tex`).
+
+**Question.** On unseen polyp datasets, does a SegFormer-B0 with a convolutional detail branch, gated
+interaction, a bidirectional cross-scale decoder, adaptive scale fusion (ACSF) and boundary-guided
+refinement beat a control with the same number of parameters? No single component is new. The
+contribution is a controlled study: a parameter-matched control, a component ladder, three seeds for the
+main comparison, and results by polyp size on datasets not used for training or model selection.
+
+**Result in one table** (foreground Dice x100, mean +- std over seeds 0, 1, 2, unseen test sets):
+
+| Model | Params (M) | GFLOPs | ColonDB | ETIS | CVC-300 |
+|---|---|---|---|---|---|
+| SegFormer-B0 (E0) | 3.72 | 6.8 | 72.3 +- 1.0 | 69.3 +- 0.9 | 88.2 +- 0.4 |
+| Capacity control (E1*) | 6.08 | 43.4 | 72.5 +- 0.4 | 70.2 +- 0.7 | 87.9 +- 0.4 |
+| BCDF-SegFormer (E5) | 6.14 | 7.1 | 73.9 +- 0.5 | 71.7 +- 2.4 | 89.2 +- 0.9 |
+
+The full model is ahead of the control by about 1.3 to 1.5 Dice points, clearly on ColonDB and only
+narrowly on ETIS. The data do not show a larger gain on small polyps, HD95 shows no gain on ColonDB or ETIS,
+and the one-seed ablation rows (E1 to E4, A1, A3) are indicative only. See the report for all tables, the
+decision rule that was fixed before E5 was trained, and what the results do not establish.
+
+## Repository map
+
+| Where | What |
+|---|---|
+| `segmentation_models_pytorch/decoders/bcdf_segformer/`, `encoders/bcdf_detail.py`, `losses/bcdf_segformer.py` | our model, detail encoder, loss |
+| `experiments/` | data tools, training, evaluation, experiment matrix, aggregation, FLOPs, figure; configs in `experiments/configs/` |
+| `notebooks/colab_run.ipynb` | step-by-step runner for Google Colab |
+| `report/` | LNCS report, one file per section in `report/sections/` |
+| `runs/` | checkpoints (`best.pt`), configs, logs and `results.json` of the 15 runs, not committed to git |
+
+Everything else is the `segmentation_models_pytorch` library (MIT licence, reused, see below). More detail:
+`PROJECT_MAP.md` and `experiments/README.md`.
+
+## Reproduce
+
+1. Environment: Python 3.13, PyTorch 2.14 with CUDA 13 (a GPU such as a Tesla T4), timm 1.0.31. Then
+   `pip install -e .` from the repository root. Pretrained MiT-B0 weights are downloaded from the Hugging Face hub.
+2. Data: download `TrainDataset.zip` and `TestDataset.zip` from the PraNet repository
+   (https://github.com/DengPingFan/PraNet) and import them:
+   ```
+   python -m experiments.import_pranet --train-dir <TrainDataset> --test-dir <TestDataset> --root data/polyp
+   python -m experiments.check_data --root data/polyp
+   python -m experiments.make_splits --root data/polyp --seed 0
+   ```
+   `make_splits` writes the seeded 90/10 train and validation split (1305 / 145 images) of the 1450 training images.
+   Use the same `data/polyp/splits` for every run.
+3. Train and evaluate the whole matrix (15 runs, about 40 minutes each on a T4; finished runs are skipped):
+   ```
+   python -m experiments.run_matrix --data experiments/configs/data_polyp.yaml --run
+   ```
+   or one run: `python -m experiments.train --data experiments/configs/data_polyp.yaml --model experiments/configs/models/e5_full.yaml --seed 0`
+   followed by `python -m experiments.evaluate --run runs/e5_full_s0`.
+   On Google Colab use `notebooks/colab_run.ipynb`.
+4. Tables: `python -m experiments.aggregate --runs runs --metric fg_dice` (also `fg_iou`, `boundary_f`,
+   `dice_small`, `dice_medium`, `dice_large`, `hd95`, `pixel_acc`). FLOPs: `python -m experiments.flops --runs ...`.
+   Figure: `python -m experiments.make_figure ...` (see `experiments/README.md`).
+
+Settings that are the same for every run: input 352x352, 50 epochs, batch size 8, AdamW with learning rate
+6e-5 for the encoder and 6e-4 for new modules, polynomial decay, mixed precision, horizontal flip and random
+scaling 0.75 to 1.25. The checkpoint with the best validation mIoU is kept and the test sets are not used for
+any choice. Results vary slightly between hardware and software versions; the reported numbers were produced on
+a Tesla T4 on Google Colab.
+
+## Checkpoints
+
+The `best.pt` files of the 15 runs (about 340 MB) are supplied with the submission package in
+`checkpoints/<config>_s<seed>/best.pt`, next to the `config.yaml` and `results.json` of each run. They are not
+in git because of their size. To use one, copy it to `runs/<config>_s<seed>/best.pt` and run
+`python -m experiments.evaluate --run runs/<config>_s<seed>`.
+
+## Data and credit
+
+The datasets are Kvasir-SEG, CVC-ClinicDB, CVC-ColonDB, ETIS-Larib and EndoScene (test set CVC-300). We use
+the third-party copy distributed with PraNet, only for this course project, and thank the creators of the
+datasets and the authors of PraNet. Data are not included in this repository.
+
+## Team
+
+Chi Luc Ngo, Ho Nam Huynh and Trung Quan Bui, HCMUT.
+
+Parts of the model code, the experiment code and the report were drafted with the help of an AI assistant
+(Claude from Anthropic). The authors checked the technical content and are responsible for all claims, results
+and references. This is also stated at the end of the report.
+
+## Upstream library
+
+The rest of this file is the README of `segmentation_models_pytorch`, which this repository is a fork of.
+
+---
+
 <div align="center">
 
 ![logo](https://i.ibb.co/dc1XdhT/Segmentation-Models-V2-Side-1-1.png)

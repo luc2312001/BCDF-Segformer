@@ -5,8 +5,9 @@ is the `segmentation_models_pytorch` library (reused, not ours). Team-written fi
 `segmentation_models_pytorch/decoders/bcdf_segformer/`, `encoders/bcdf_detail.py`,
 `losses/bcdf_segformer.py`, `BCDF-SegFormer-Test/`, `BCDF-SegFormer Docs/`, and this folder.
 
-Status: pipeline verified on synthetic data only (a few random images, 2 epochs). No real dataset
-has been trained and no result here supports any claim yet.
+Status: all 15 runs of the matrix below were trained on the PraNet polyp data (50 epochs, batch 8,
+Tesla T4) and evaluated; the results are in the report (`report/`). Run folders are not committed:
+`runs/<config>_s<seed>/` holds `best.pt`, `config.yaml`, `log.json` and `results.json`.
 
 ## Ablation switches (`BCDFSegformer(...)`)
 
@@ -36,7 +37,8 @@ unmodified `smp.Segformer` (config `e0_segformer`).
 | `e3_bidir` | e2 with bidirectional decoder |
 | `e4_acsf` | e3 with ACSF fusion |
 | `e5_full` | all five parts |
-| `a1`..`a5` | e5 with one thing changed: boundary aux only, no stop-gradient, concat interaction, top-down only, concat fusion |
+| `a1_boundary_aux`, `a3_full_no_gate` | e5 with one thing changed: boundary head without modulation, concat interaction. These two were run. |
+| `a2`, `a4`, `a5` | no stop-gradient, top-down only, concat fusion. Configs exist but were not run (compute limit). |
 
 This ladder is simpler than the E-series in the proposal: the decoder here always aggregates
 through the top-down path, so the original SegFormer aggregation (C0) is not a step in it.
@@ -66,16 +68,31 @@ Whole matrix (resumable; skips finished runs) and the results table:
 
 ```
 python -m experiments.run_matrix --data experiments/configs/data_polyp.yaml --run
-python -m experiments.aggregate --runs runs --metric miou     # also: mdice, boundary_f, dice_small, dice_medium, dice_large
+python -m experiments.aggregate --runs runs --metric fg_dice   # also: fg_iou, boundary_f, dice_small, dice_medium, dice_large, hd95, pixel_acc, miou, mdice
 ```
 
-`run_matrix.MATRIX` lists the seeds per config (3 for e0, e1star, e5; 1 for the others).
+`run_matrix.MATRIX` lists the seeds per config (3 for e0, e1star, e5; 1 for the others: 15 runs).
 Report the 1-seed rows as single runs; they do not support claims on their own.
 
 `train` keeps the checkpoint with the best validation mIoU and never looks at the test splits.
-`evaluate` reports mIoU, mean Dice, per-class IoU, boundary F-score (tolerance 2 px), parameters,
-and batch-1 latency/FPS at the evaluation size on the machine it runs on.
+`evaluate` reports, per test set, the foreground Dice and IoU averaged over images (`fg_dice`, `fg_iou`, the
+metrics used in the report), Dice by ground-truth area tercile (small, medium, large), boundary F-score
+(tolerance 2 px), HD95 in pixels, pixel accuracy, and the class-averaged mIoU and mDice (stored, not used
+for comparison). It also records parameters and batch-1 latency/FPS at the evaluation size on the machine
+it runs on. To add metrics to finished runs, run `python -m experiments.evaluate --run runs/<run>
+--keep-efficiency` on each of them: it reloads `best.pt` and keeps the latency measured earlier.
 Use `--no-pretrained` for smoke tests without downloading ImageNet weights.
+
+Other tools:
+
+```
+python -m experiments.flops --runs runs/e0_segformer_s0 runs/e1star_capacity_s0 runs/e5_full_s0
+python -m experiments.make_figure --runs runs/e0_segformer_s0 runs/e1star_capacity_s0 runs/e5_full_s0     --labels E0 "E1*" E5 --sets etis colondb --out report/figures/qualitative.png
+```
+
+`flops` counts the FLOPs of one 352x352 image. `make_figure` draws the qualitative figure of the report;
+the shown images are chosen by a fixed rule (largest gain, largest loss, one random image) and the per-image
+Dice values are saved next to the figure.
 
 ## Known gaps
 
