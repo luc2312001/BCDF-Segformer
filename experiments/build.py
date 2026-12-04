@@ -28,7 +28,7 @@ class SegformerExtraCapacity(smp.Segformer):
 
 
 def build_model(cfg: dict, num_classes: int, pretrained: bool = True) -> nn.Module:
-    """cfg['model']: {kind: segformer|bcdf, <BCDFSegformer switches...>}.
+    """cfg['model']: {kind: segformer|segformer_wide|unet|bcdf, <BCDFSegformer switches...>}.
 
     `segformer` is the unmodified smp SegFormer (baseline E0, MiT-B0).
     `bcdf` is BCDFSegformer; any extra keys (interaction_mode, decoder_mode, scale_fusion,
@@ -43,6 +43,8 @@ def build_model(cfg: dict, num_classes: int, pretrained: bool = True) -> nn.Modu
         return SegformerExtraCapacity(
             extra_blocks=m.get("extra_blocks", 4), encoder_name="mit_b0", encoder_weights=weights, classes=num_classes
         )
+    if kind == "unet":  # credible existing baseline: U-Net with an ImageNet ResNet-34 encoder
+        return smp.Unet(encoder_name=m.get("encoder", "resnet34"), encoder_weights=weights, classes=num_classes)
     if kind == "bcdf":
         m.setdefault("return_boundary_logits", m.get("boundary_mode", "full") != "none")
         return smp.BCDFSegformer(encoder_name="mit_b0", encoder_weights=weights, classes=num_classes, **m)

@@ -74,15 +74,53 @@ The detail encoder, interaction, decoder, ACSF and boundary pathway, the experim
 configurations were written by the authors; the code was partly generated with AI assistance as stated in the
 disclosure at the end. Everything else is reused from the library.
 
+\subsection{Experiment matrix}
+\label{sec:matrix}
+Table~\ref{tab:matrix} links each comparison to the question it answers. The runs of the main comparison
+use three seeds. Every other run uses one seed and is read as indicative only.
+
+\begin{table}[t]
+\caption{Comparisons, the question each one answers, and the runs used.}
+\label{tab:matrix}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.6cm}p{6.4cm}p{2.2cm}}
+\toprule
+Comparison & Question & Runs \\
+\midrule
+E5 against E1* & Does the full model beat a model with the same number of parameters? & 3 seeds each \\
+E5 against E0 & How much does the full model add to the unmodified SegFormer-B0? & 3 seeds each \\
+E1 to E4, E5 & Which step of the ladder adds anything? & 1 seed for E1 to E4 \\
+A1 to A5 against E5 & Does removing one part of the full model hurt? & 1 seed each \\
+Size groups & Is the gain larger on small polyps? & same runs \\
+Seen and unseen sets & Does a gain hold on data not used for training? & same runs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Training protocol}
 \label{sec:training}
-Images are resized to $352\times352$. Training uses horizontal flipping and random scaling in
-$[0.75,1.25]$ followed by a random crop or padding back to $352\times352$. The optimizer is AdamW with a
-learning rate of $6\times10^{-5}$ for the pretrained encoder and $6\times10^{-4}$ for newly
-initialised modules, weight decay $0.01$, and polynomial decay of power $1$. The batch size is $8$ and
-training runs for $50$ epochs with mixed precision on GPU. No part of the
-encoder is frozen. The checkpoint with the best validation mIoU is kept; the test sets are not looked at
-until training is finished. The main comparison uses seeds $0$, $1$ and $2$. Training and evaluation ran on a single NVIDIA Tesla T4 GPU provided by Google Colab.
+Images are resized to $352\times352$, the size also used by FCBFormer, which keeps a batch of $8$ within
+the memory of a T4. They are normalised with the ImageNet mean and standard deviation because the encoder
+was pretrained with them, and no statistic is fitted to our data. Training uses horizontal flipping and
+random scaling in $[0.75,1.25]$ followed by a random crop or padding back to $352\times352$. A polyp has no
+preferred orientation and appears at different sizes and distances, and the pool has only $1305$ training
+images, so these two augmentations add variety without changing the label.
+
+The optimizer is AdamW with a learning rate of $6\times10^{-5}$ for the pretrained encoder and
+$6\times10^{-4}$ for newly initialised modules, weight decay $0.01$, and polynomial decay of power $1$, as in
+the SegFormer recipe. The encoder is adapted gently so that its pretrained features are kept, while the
+randomly initialised modules learn ten times faster. No part of the encoder is frozen. The batch size is $8$
+and every run lasts $50$ epochs with mixed precision on GPU, with no early stopping, so that all models
+receive the same budget. The checkpoint with the best validation mIoU is kept, and the test sets are not
+looked at until training is finished. The foreground is only $3$ to $13\%$ of the pixels, so the loss of
+Section~\ref{sec:method} combines cross-entropy with the Lov\'asz term, which optimises the overlap directly,
+and does not reweight classes. The main comparison uses seeds $0$, $1$ and $2$, which set the
+initialisation of the new modules, the data order and the augmentation. Data leakage is controlled in three
+ways: the validation set is a seeded random split of the training pool, the normalisation constants are
+fixed, and the unseen test sets are never used for training, validation, checkpoint selection or
+hyperparameters, as Section~\ref{sec:data} describes. Training and evaluation ran on a single NVIDIA Tesla T4 GPU provided by Google Colab.
 Software: Python $3.13.16$ and PyTorch $2.14.1$ with CUDA $13.0$, with the segmentation-models-pytorch
 code of this repository, version $0.6.1$.dev0, installed from source, and timm $1.0.31$.
 
@@ -90,7 +128,8 @@ code of this repository, version $0.6.1$.dev0, installed from source, and timm $
 \label{sec:metrics}
 Let $P$ and $G$ be the predicted and ground-truth polyp pixels of an image. We report the foreground Dice
 $2|P\cap G|/(|P|+|G|)$ and IoU $|P\cap G|/|P\cup G|$ per image and average over the images of a test
-set, which is the usual convention in polyp segmentation. Both are overlap measures, so they
+set, which is the usual convention in polyp segmentation. Higher is better for these two and for the
+boundary F-score below. Both are overlap measures, so they
 under-weight thin border errors and are dominated by large polyps. As a border measure we report the
 boundary F-score, the harmonic mean of boundary precision and recall, where a predicted edge pixel
 counts as correct if it lies within $2$ pixels of a ground-truth edge pixel at the evaluation

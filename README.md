@@ -38,7 +38,7 @@ Everything else is the `segmentation_models_pytorch` library (MIT licence, reuse
 ## Reproduce
 
 1. Environment: Python 3.13, PyTorch 2.14 with CUDA 13 (a GPU such as a Tesla T4), timm 1.0.31. Then
-   `pip install -e .` from the repository root. Pretrained MiT-B0 weights are downloaded from the Hugging Face hub.
+   `pip install -e .` from the repository root, then `pip install -r requirements-experiments.txt`. Pretrained MiT-B0 weights are downloaded from the Hugging Face hub.
 2. Data: download `TrainDataset.zip` and `TestDataset.zip` from the PraNet repository
    (https://github.com/DengPingFan/PraNet) and import them:
    ```

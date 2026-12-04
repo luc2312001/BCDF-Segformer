@@ -26,6 +26,8 @@ MATRIX = {
     "a2_boundary_nodetach": [0],
     "a4_full_topdown": [0],
     "a5_full_concat_fusion": [0],
+    # an existing method trained with the same recipe, for context (U-Net, ImageNet ResNet-34)
+    "baseline_unet_r34": [0, 1, 2],
 }
 
 

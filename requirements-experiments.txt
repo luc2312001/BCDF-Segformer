@@ -1,0 +1,17 @@
+# Dependencies for the experiments of this project (training, evaluation, figures).
+# Training and the T4 measurements used Google Colab with Python 3.13.16, torch 2.14.1 (CUDA 13.0)
+# and timm 1.0.31. Re-evaluation, FLOPs, figures and tests were also run locally on CPU with
+# Python 3.13, torch 2.10.0, timm 1.0.25, numpy 2.4.2, scipy 1.17.1, pillow 12.3.0, PyYAML 6.0.3,
+# matplotlib 3.10.8, and gave the same metrics up to rounding.
+# Install this repository itself first, from the repository root:  pip install -e .
+torch>=2.10
+torchvision
+timm>=1.0.25
+numpy
+scipy
+pillow
+pyyaml
+tqdm
+matplotlib
+huggingface_hub
+safetensors
