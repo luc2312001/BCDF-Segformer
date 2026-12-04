@@ -22,6 +22,10 @@ MATRIX = {
     "e4_acsf": [0],
     "a1_boundary_aux": [0],
     "a3_full_no_gate": [0],
+    # optional, added later: the remaining single changes to the full model
+    "a2_boundary_nodetach": [0],
+    "a4_full_topdown": [0],
+    "a5_full_concat_fusion": [0],
 }
 
 

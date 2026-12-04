@@ -66,10 +66,9 @@ control.
 \item \textbf{E1 to E5, the ladder:} a detail branch with concatenation interaction in E1, gated interaction
 in E2, a bidirectional decoder in E3, ACSF in E4, and the boundary pathway in E5, the full model with
 $6.14$M parameters.
-\item \textbf{A1 and A3, single changes to the full model:} a boundary head without modulation in A1 and
-concatenation instead of gating in A3. The design also listed a variant without stop-gradient, one with a
-top-down decoder only, and one with concatenation instead of ACSF, but these were not run because the
-compute was limited.
+\item \textbf{A1 to A5, single changes to the full model:} a boundary head without modulation in A1, no
+stop-gradient on the boundary probability in A2, concatenation instead of gating in A3, a top-down decoder
+only in A4, and concatenation instead of ACSF in A5. Each has one seed.
 \end{itemize}
 The detail encoder, interaction, decoder, ACSF and boundary pathway, the experiment code and the
 configurations were written by the authors; the code was partly generated with AI assistance as stated in the

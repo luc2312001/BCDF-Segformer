@@ -19,7 +19,7 @@ main comparison, and results by polyp size on datasets not used for training or 
 
 The full model is ahead of the control by about 1.3 to 1.5 Dice points, clearly on ColonDB and only
 narrowly on ETIS. The data do not show a larger gain on small polyps, HD95 shows no gain on ColonDB or ETIS,
-and the one-seed ablation rows (E1 to E4, A1, A3) are indicative only. See the report for all tables, the
+and the one-seed ablation rows (E1 to E4, A1 to A5) are indicative only. See the report for all tables, the
 decision rule that was fixed before E5 was trained, and what the results do not establish.
 
 ## Repository map

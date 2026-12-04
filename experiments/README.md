@@ -37,8 +37,7 @@ unmodified `smp.Segformer` (config `e0_segformer`).
 | `e3_bidir` | e2 with bidirectional decoder |
 | `e4_acsf` | e3 with ACSF fusion |
 | `e5_full` | all five parts |
-| `a1_boundary_aux`, `a3_full_no_gate` | e5 with one thing changed: boundary head without modulation, concat interaction. These two were run. |
-| `a2`, `a4`, `a5` | no stop-gradient, top-down only, concat fusion. Configs exist but were not run (compute limit). |
+| `a1_boundary_aux`, `a2_boundary_nodetach`, `a3_full_no_gate`, `a4_full_topdown`, `a5_full_concat_fusion` | e5 with one thing changed: boundary head without modulation, no stop-gradient, concat interaction, top-down decoder only, concat fusion. One seed each. |
 
 This ladder is simpler than the E-series in the proposal: the decoder here always aggregates
 through the top-down path, so the original SegFormer aggregation (C0) is not a step in it.

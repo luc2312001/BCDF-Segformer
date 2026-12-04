@@ -45,8 +45,8 @@ Dice: it is $0.3$, $0.9$ and $-0.3$ points from E0.
 
 \subsection{Component ablation}
 \begin{table}[t]
-\caption{Foreground Dice ($\times100$) on the unseen sets for the ladder E1 to E5, the control E1*, and two
-single changes to the full model. Rows with three seeds show mean $\pm$ std, all other rows are one run.}
+\caption{Foreground Dice ($\times100$) on the unseen sets for the ladder E1 to E5, the control E1*, and the five
+single changes A1 to A5 to the full model. Rows with three seeds show mean $\pm$ std, all other rows are one run.}
 \label{tab:ablation}
 \centering
 \footnotesize
@@ -62,7 +62,10 @@ E3 & gated & bidir. & concat & -- & 73.4 & 71.2 & 87.5 \\
 E4 & gated & bidir. & ACSF & -- & 72.2 & 73.8 & 88.9 \\
 E5 (3 seeds) & gated & bidir. & ACSF & full & 73.9$\pm$0.5 & 71.7$\pm$2.4 & 89.2$\pm$0.9 \\
 A1 & gated & bidir. & ACSF & head only & 71.3 & 67.0 & 87.8 \\
+A2 & gated & bidir. & ACSF & no stop-grad. & 72.9 & 70.6 & 89.6 \\
 A3 & concat & bidir. & ACSF & full & 73.2 & 71.4 & 89.4 \\
+A4 & gated & top-down & ACSF & full & 74.1 & 68.7 & 88.6 \\
+A5 & gated & bidir. & concat & full & 73.5 & 70.5 & 88.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -72,9 +75,15 @@ we want to measure, because the control seeds alone span $0.7$ and $1.3$ points 
 the ladder shows a change that is consistent over the three sets. The gated interaction in E2 gives the
 highest ColonDB value of the ladder, and ACSF in E4 gives the highest ETIS value, but the ETIS value does
 not hold for the full model, whose three seeds average $71.7$. Replacing the gate by concatenation in A3
-gives $73.2$, $71.4$ and $89.4$, which is as good as E5, so the gate is not shown to be necessary. The
-boundary head without modulation in A1 is lower than E5 on ETIS by $4.7$ points, but this is one run
-against a model whose seeds span $4.6$ points on that set, so we do not read it as an effect.
+gives $73.2$, $71.4$ and $89.4$, which is as good as E5, so the gate is not shown to be necessary.
+
+The three seeds of E5 range from $73.3$ to $74.4$ on ColonDB, from $69.1$ to $73.7$ on ETIS and from $88.3$ to
+$90.0$ on CVC-300. The single changes A2 to A5, which remove the stop-gradient, the bottom-up pass, ACSF
+or the gate, all fall inside this range or within half a point of it on every set, so none of them gives
+a change that we can separate from seed variation. A1 is the exception. Its boundary head is trained but
+does not modulate the feature, and it is below the E5 range on all three sets, by $2.0$, $2.0$ and $0.5$
+points. This is one run, and A1 is also the only variant here without the modulation, so we read it as a
+hint that the modulation may matter and not as an established effect.
 
 \subsection{Polyp size, boundaries, and efficiency}
 \begin{table}[t]
@@ -194,9 +203,9 @@ The two measures look at different things, the F-score at the share of boundary 
 within two pixels and the HD95 at the worst few percent of the distances, which images with a missed or
 distant region dominate.
 \item Removing the gate in A3 did not lower the results, so the gated interaction is not needed in this
-setting. The head-only boundary variant A1 was lower on ETIS, but a single run cannot separate it from
-seed variation.
-\item Of the five single-change runs that the design lists, only A1 and A3 were run, because the
-compute was limited, so there is no evidence on the stop-gradient, on the top-down decoder alone, or on
-concatenation instead of ACSF.
+setting. The same holds for removing the stop-gradient, the bottom-up pass or ACSF in A2, A4 and A5, whose
+single runs lie within the range of the full model. Only the head-only boundary variant A1 was lower on all
+three unseen sets, but a single run cannot separate it from seed variation.
+\item Because each component was removed in a single run, we cannot say which of the parts of the full
+model is responsible for its small advantage over the control.
 \end{itemize}
